@@ -1,0 +1,10 @@
+
+ It describes the subfolders in server/
+
+admin/  - Project administrator only.
+bin/    - The place for the final binaries.
+comp/   - The compositor and main event loop.
+libds/  - Display server's stuff
+libgdi/ - GDI
+libos/  - Operating system dependent routines.
+wm/     - Window Manager

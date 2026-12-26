@@ -1,0 +1,642 @@
+// x64mm.h
+// #attention: We also have the header intelmm.h
+// we need to merge them.
+// Created by Fred Nora.
+
+#ifndef __MM_X64MM_H
+#define __MM_X64MM_H    1
+
+/*
+================================================================================
+PAGING BASICS (QUICK REFERENCE)
+================================================================================
+
+How a 48-bit virtual address is split
+
+   bit 63      48 47     39 38     30 29     21 20     12 11          0
+       +---------+---------+---------+---------+---------+-------------+
+       | sign    | PML4    | PDPT    | PD      | PT      | page offset |
+       | extend  | index   | index   | index   | index   |             |
+       +---------+---------+---------+---------+---------+-------------+
+                   9 bits    9 bits    9 bits    9 bits     12 bits
+
+   With a 2 MB page the PD entry is the leaf: PT index + offset = 21 bits.
+   With a 1 GB page the PDPT entry is the leaf: PD+PT index + offset = 30 bits.
+*/
+
+//   C helpers:
+
+#define PML4_INDEX(va)  (((va) >> 39) & 0x1FF)
+#define PDPT_INDEX(va)  (((va) >> 30) & 0x1FF)
+#define PD_INDEX(va)    (((va) >> 21) & 0x1FF)
+#define PT_INDEX(va)    (((va) >> 12) & 0x1FF)
+
+/*
+What each level covers
+
+   Level   Entries   One entry covers   Whole table covers
+   ------  -------   ----------------   ------------------
+   PML4    512       512 GB             256 TB
+   PDPT    512       1 GB               512 GB
+   PD      512       2 MB               1 GB
+   PT      512       4 KB               2 MB
+
+   Rule of thumb:
+     - one more PD   = +1 GB of address space   (one new PDPT entry)
+     - one more PDPT = +512 GB                   (one new PML4 entry)
+*/
+
+
+/*
+ // #test x86 32bit entry #todo 64bit
+typedef struct page
+{
+   u32int present    : 1;   // Page present in memory
+   u32int rw         : 1;   // Read-only if clear, readwrite if set
+   u32int user       : 1;   // Supervisor level only if clear
+   u32int accessed   : 1;   // Has the page been accessed since last refresh?
+   u32int dirty      : 1;   // Has the page been written to since last refresh?
+   u32int unused     : 7;   // Amalgamation of unused and reserved bits
+   u32int frame      : 20;  // Frame address (shifted right 12 bits)
+} page_t;
+*/
+
+// Some useful data for memory management.
+
+struct mm_data_d
+{
+    int used;
+    int magic;
+// The pml4 table
+    unsigned long pml4_va; 
+    unsigned long pml4_pa; 
+// The first pdpt (Page Directory Pointer Table)
+    unsigned long pdpt0_va; 
+    unsigned long pdpt0_pa; 
+// The first pd (Page Directory)
+    unsigned long pd0_va; 
+    unsigned long pd0_pa; 
+};
+
+// See: x64mm.c
+// Kernel process.
+extern struct mm_data_d  kernel_mm_data;
+// Init process.
+extern struct mm_data_d  init_mm_data;
+// A new process been created.
+extern struct mm_data_d  newprocess_mm_data;
+// ...
+
+
+//
+// == zones ==================================================
+//
+
+// Memoria total em duas partes.
+
+
+//system zone. 
+struct system_zone_d
+{
+    unsigned long systemzone_start;  //0x00000000. s�o os 32MB iniciais  
+};
+struct system_zone_d *systemzone;
+
+//window zone.  
+//#bugbug: maybe it is not a good name.
+struct window_zone_d
+{
+    unsigned long windowzone_start;
+    //Endere�o onde come�a a user session.
+    unsigned long usersession_start;	//ficar� dentro de uma �rea paginada.
+    struct usession_d *usersession;    
+};
+struct window_zone_d *windowzone;
+
+
+//Zones.
+// ** ESSA ESTRUTURA � A RAIZ DE TODA GER�NCIA DE MEM�RIA **
+struct mm_zones_d
+{
+    struct system_zone_d *system_zone;  //Essa zona � para o sistema.
+    struct window_zone_d *window_zone;  //Essa zona toda � uma user session.
+};
+struct mm_zones_d *zones;
+
+
+// =============================================================
+
+
+// Structure for handling a given page directory
+struct page_directory_d
+{
+    struct kobject_d kobj;
+    int used;
+    int magic;
+
+    int id;
+
+//Qual processo � o dono do diret�rio de p�ginas.
+//talvez seja possivel reaproveitar o diret�rio.
+    struct te_d *process;
+
+// Endereço onde ficar� o diret�rio de p�ginas.
+// Obs: Para configurar um diret�rio de p�ginas talvez
+// tenha que colocar um endere�o f�sico em CR3. Lembre-se
+// que o malloc do kernel base aloca mem�ria no heap do 
+// processo kernel que fica no �ltimo giga da mem�ria virtual.
+    unsigned long Address;
+
+
+    // ?? struct page_directory_entry_d[1024] ??
+
+    //@todo: Mais informa��es sobre o diret�rio de p�ginas.
+
+// Proximo diret�rio, significa pr�ximo processo.
+// significa processos ligados em um job.
+    struct page_directory_d *next;  
+};
+
+/*
+struct page_directory_d *pagedirectoryKernelProcess;    // KERNEL.
+struct page_directory_d *pagedirectoryIdleProcess;      // IDLE.
+struct page_directory_d *pagedirectoryCurrent;          // Current.
+struct page_directory_d *pagedirectoryShared;           // Shared. 
+//...
+*/
+
+
+//
+// Lista de diretórios. (Pois cada processo tem um diret�rio).
+//
+
+// How many page directories we can create into this list
+#define PAGEDIRECTORY_COUNT_MAX  512  // 1024  
+
+// Lista de estruturas para diretórios de paginas
+extern unsigned long pagedirectoryList[PAGEDIRECTORY_COUNT_MAX]; 
+
+
+// ------------
+
+// Structure for handling a given pagetable
+struct page_table_d
+{
+    struct kobject_d kobj;
+    int used;
+    int magic;
+
+    int id;
+
+// A qual diret�rio de p�ginas a page table perrtence.
+// se bem que talvez possamos usar a mesma pagetable
+// em mais de um diret�rio. ser�??
+    struct page_directory_d *directory;
+
+// Cada pagetable pertence � um processo.
+    struct te_d *process;
+
+// Travando uma pagetable inteira,
+// nenhuma de suas p�ginas poder�o se descarregadas
+// para o disco de swap.
+    int locked;
+
+	// ?? struct page_table_entry_d[1024] ??
+
+//@todo: Mais informaçoes sobre a pagetable.
+    struct page_table_d *next;
+};
+
+// struct page_table_d *pagetableCurrent;
+//...
+
+//
+// Lista de pagetables.
+//
+
+// Quantidade de page tables criadas na lista.
+#define PAGETABLE_COUNT_MAX  1024 
+extern unsigned long pagetableList[PAGETABLE_COUNT_MAX]; 
+
+
+//
+// memory:
+//
+// Quantidade m�xima de framepools.
+// Um framepool � uma parti��o da mem�ria f�sica.
+// Cada framepool � composto de 1024 pageframes.
+// @todo: 
+// #bugbug: 
+// A quantidade de framepools deve ser equivalente � quantidade 
+// de mem�ria f�sica dispon�vel.
+// Por isso devemos criar �reas de mem�ria f�sica aloc�veis. O que 
+// facilita a manuten��o de listas de framepools.
+// Em outras palavra. Temos que concatenar parti��es de mem�ria f�sica
+// pra facilitar. Ent�o chamaremos essa �rea onde est�o as parti��es de
+// �rea pagin�vel. Pois existem �res de mem�ria que n�o s�o pafin�veis,
+// elas simplesmente foram mapeadas para que alguma parte do sistema use.
+// @todo: 
+// Criar um ponteiro que indique o �n�cio da �rea p�gin�vel, assim como 
+// acontece com o in�cio de um heap.
+// � principio todo processo poderia ter acesso � apenas uma parti��o.
+// Um framepool � garantido para um processo quando esse processo � criado
+// mesmo antes de haver algum mapeamento. 
+// Na verdade um processo ter� uma lista de framepools.
+
+
+// List.(1024 framepools de 4MB d� 4GB).
+#define FRAMEPOOL_COUNT_MAX  1024
+
+
+//
+// ## MEMORY PARTITION ##
+//
+
+// #define MEMORY_PARTITION_SIZE   (2 * MB)
+
+
+// Obs: 
+// Criamos apenas algumas entradas no diret�rio de p�ginas
+// do kernel, mas algumas dessas entradas ser�o iguais para todos 
+// os processos. Ent�o os diret�rios de da p�ginas dos processos
+// ser�o configurados de forma semelhante.
+
+// Page frames da imagem do kernel:
+// ================================
+// Foram alocadas 1024 pageframes para a imagem do kernel.
+// Isso equivale a um pageframe pool. Que � igual a 4MB. Pois
+// s�o 1024 page frames de pag�nas de 4KB cada.
+
+// + kernel area = 1024 page frames (4MB)
+// + kernel image = 1024 pageframes (4MB)
+// + user mode area = 1024 pageframes (4MB)
+// + vga = 1024 pageframes (4MB) (Isso transpassa o real tamanho da vga)
+// + lfb = (frontbuffer) 1024 pageframes (4MB) (Isso � muito pouco, pois 
+//         uma placa de v�deo tem mais mem�ria que isso)
+// + backbuffer = 1024 pageframes (4MB) (Isso realmente � pouco, o backbuffer 
+//         deve caner uma imagem grande, que ser� dividade em v�rios monitores.)
+
+
+
+/*
+INVLPG
+
+INVLPG is an instruction available since the i486 
+that invalidates a single page in the TLB. 
+Intel notes that this instruction may be implemented 
+differently on future processes,
+but that this alternate behavior must be 
+explicitly enabled. INVLPG modifies no flags.
+
+NASM example:
+
+     invlpg [0]
+Inline assembly for GCC (from Linux kernel source):
+
+static inline void __native_flush_tlb_single(unsigned long addr)
+{
+   asm volatile("invlpg (%0)" ::"r" (addr) : "memory");
+}
+
+*/
+
+/*
+typedef enum {
+    MM_SYSTEM_SMALL,
+    MM_SYSTEM_MEDIUM,
+	MM_SYSTEM_BIG,
+}SYSTEM_SIZE_T;
+*/
+
+
+// Kernel Stack suppport.
+// see: mm.c
+extern unsigned long kernel_stack_end;       //va
+extern unsigned long kernel_stack_start;     //va
+extern unsigned long kernel_stack_start_pa;  //pa (endere�o indicado na TSS).
+
+// It manages the memory info of a given process
+struct process_memory_info_d
+{
+    struct kobject_d kobj;
+
+    struct te_d *process;
+
+//valor em KB. (quantidade de p�ginas + tamanho da p�gina.)
+
+    unsigned long WorkingSet;  //Working Set.
+    unsigned long Private;     //Mem�ria n�o compartilhada. 
+    unsigned long Shared;      //Mem�ria compartilhada.
+    //...
+
+	//unsigned long pageFaults; //Contagem de faltas.
+	//Pico de Working Set.
+	//??delta de conjunto de trabalho.
+	//...
+};
+
+/*
+// Handling information about physical memory
+// #ps: Its not a good place for this.
+//      we can put it into a more global place. Not in x64.
+struct physical_memory_info_d
+{
+    struct kobject_d kobj;
+
+// ?
+    unsigned long Total;    //Total de mem�ria f�sica.(RAM).
+    unsigned long InCache;  //Parte do total que est� em cache.(foi paginada e est� em cache).
+    unsigned long Free;     //Livre.(Existe na RAM mas n�o foi paginada??).
+    //...
+};
+*/
+
+// Handling information about system memory
+struct memory_info_d
+{
+    struct kobject_d kobj;
+
+// Physical
+    unsigned long TotalP;
+    unsigned long AvailableP;
+
+// Virtual
+    unsigned long TotalV;
+    unsigned long AvailableV;
+};
+
+
+// -----------------------------------
+
+// Struture for handling a single page.
+// #ps: A page is a virtual representation of a frame, that is 
+// a small region into a physical memory.
+struct page_d
+{
+    struct kobject_d kobj;
+    int used;
+    int magic;
+
+    int id;
+
+// Índice do frame.
+// Começando a contar do início da memória física.
+    unsigned int absolute_frame_number;
+
+// Locked:
+// Não pode ser descarregado para o disco.
+// Não pode ser alterado.
+    int locked;
+
+// A página está livre para uso pelos processos.
+    int free;
+
+// Contador de referências.
+    int ref_count;
+
+// Navigation
+    struct page_d *next;
+};
+
+
+// #importante
+// Pool de memória paginável usado para alocação.
+// Aqui ficam os ponteiros para estrutura do tipo page.
+
+// #bugbug
+// O pagepool so tem 2mb,
+// então só podemos mapear 2*1024*1024/4096 páginas dentro dele.
+// 512 páginas.
+// 512 páginas de 4KB dá 2MB.
+
+//#bugbug: a alocação estava invadindo a área usada por outro
+// componente do kernel. Precisamos usar apenas nossos 2mb para isso.
+//#define PAGE_COUNT_MAX    1024  
+#define PAGE_COUNT_MAX    512
+
+extern unsigned long pageAllocList[PAGE_COUNT_MAX];
+
+
+/*
+ * frame_pool_d:
+ * Estrutura para uma partição da memória física.
+ * Uma partição da memória física é chamada de framepool.
+ * Cada framepool tem 1024 frames.
+ * #todo: Poderia ser framepool_d?
+ */
+
+struct frame_pool_d
+{
+    struct kobject_d kobj;
+    int used;
+    int magic;
+
+    int id;
+    int locked;  // Can't be modified
+
+// Endereço do início do framepool.
+// va ou pa ??
+    unsigned long address; 
+
+    struct te_d *process;       // owner
+    struct frame_pool_d *next;  // navigation
+};
+
+
+/*
+// Cada framepool abaixo � o framepool inicial de uma regi�o.
+// Uma regis�o pode ter v�rios framepools.
+
+//kernel space.
+struct frame_pool_d *framepoolKernelSpace;            //0x00000000  Kernel Space. In�cio do kernel space.
+
+//user space
+struct frame_pool_d *framepoolSmallSystemUserSpace;   //0x00400000  Para um sistema pequeno o kernel space tem 4MB.
+struct frame_pool_d *framepoolMediumSystemUserSpace;  // 
+struct frame_pool_d *framepoolLargeSystemUserSpace;   //0x40000000  Para um sistema grande o kernel space tem um giga. 
+//...
+
+//Cada front buffer � uma placa de v�deo.
+struct frame_pool_d *framepoolFrontBuffer1;   //In�cio do linear frame buffer 1.
+struct frame_pool_d *framepoolFrontBuffer2;   //In�cio do linear frame buffer 2.
+struct frame_pool_d *framepoolFrontBuffer3;   //In�cio do linear frame buffer 3.
+struct frame_pool_d *framepoolFrontBuffer4;   //In�cio do linear frame buffer 4.
+//...
+
+//Backbuffer
+struct frame_pool_d *framepoolBackBuffer1;   //In�cio do backbuffer.
+struct frame_pool_d *framepoolBackBuffer2;   //In�cio do backbuffer.
+struct frame_pool_d *framepoolBackBuffer3;   //In�cio do backbuffer.
+struct frame_pool_d *framepoolBackBuffer4;   //In�cio do backbuffer.
+//...
+
+//area onde poderemos alocar frames para os processos usarem...
+//Esse eh o framepool inicial de usa �re grande de mem�ria.
+struct frame_pool_d *framepoolPageableSpace;   
+
+
+//Current.
+struct frame_pool_d *framepoolCurrent;
+//...
+
+//struct frame_pool_d *framepoolKernelPagedPool;
+//struct frame_pool_d *framepoolKernelNonPagedPool;
+//struct frame_pool_d *framepoolUserPagedPool;
+//struct frame_pool_d *framepoolUserNonPagedPool;
+
+*/
+
+
+//Obs: ISSO � UM TESTE.
+//N�mero m�ximo de framepools na �rea de aloca�ao de frames.
+//Obs: Isso � uma esp�cie de cache. Por�m cache � coisa de disco.
+//
+// ( 1 * 4MB) =   4 MB.
+// ( 2 * 4MB) =   8 MB. (Usando esse num sistema de 32mb de ram).
+// ( 4 * 4MB) =  16 MB.
+// ( 8 * 4MB) =  32 MB.
+// (16 * 4MB) =  64 MB.
+// (32 * 4MB) = 128 MB.
+//
+
+//#define PAGEABLE_FRAMEPOOL_MAX  1
+#define PAGEABLE_FRAMEPOOL_MAX  2      // ??
+//#define PAGEABLE_FRAMEPOOL_MAX  4
+//#define PAGEABLE_FRAMEPOOL_MAX  8
+//#define PAGEABLE_FRAMEPOOL_MAX  16
+//#define PAGEABLE_FRAMEPOOL_MAX  32
+
+
+
+// List. (1024 framepools)
+extern unsigned long framepoolList[FRAMEPOOL_COUNT_MAX];
+
+// -------------------------------------
+// Sobre gerência de memória física:
+// + Resevada para hardware.
+// + Em uso.
+// + Modificada. 
+// + Em espera.
+// + Livre.
+// -------------------------------------
+
+// -------------------------------------
+// Sobre gerência de memória física:
+// + Total.
+// + Em cache.
+// + Disponível.
+// + Livre.
+// -------------------------------------
+
+// ======================================================
+
+// Frame structure.
+// This structure is gonna handle a free frame.
+struct frame_d
+{
+    pid_t owner;
+
+// ?
+// Reference counter.
+    int count; 
+
+// ?
+// Reference time.
+    int age; 
+
+    unsigned long virtual_address;
+
+// O número da entrada na tabela FT.frame_table[entry_number].
+// Também é o índice que representa o offset de lba
+// no armazenamento secundário.
+    int entry_number;
+
+// Se esse frame está no disco.
+// Isso significa que o frame pode ser considerado livre.
+// The pointer is in the SWAPPED_FRAMES[] list.
+    int swapped;
+
+    //...
+    
+    // #todo: navigation?
+    //struct frame_d *next;
+};
+
+// ===================================================
+
+// O armazenamento secundário pode ser um arquivo
+// ou uma partição de swap.
+
+// 1024 frames de fácil acesso.
+// pode ser usado pra alocar rapidamente memória para um novo processo.
+// NULL = entrada vazia
+// !NULL = ponteiro para a estrutura do tipo free_frame_d.
+
+
+// #todo: A plan for the future.
+// Lista de processos livres.
+// Isso facilita, possivelmente evitando a busca 
+// na tabela global FT.frame_table[]
+// struct frame_d FREE_FRAMES[1024];
+
+// #todo: A plan for the future.
+//This entries are in the disk.
+// struct frame_d SWAPPED_FRAMES[1024];
+
+// Maybe we can have more lists here.
+// ...
+
+
+/*
+struct x64_address_space_d 
+{
+    int used;
+    int magic;
+    int id;
+
+    unsigned long pml4_pa;
+    unsigned long pml4_va;
+};
+*/
+
+
+//
+// == prototypes =================================================
+//
+
+int x64mm_has_1gb_pages(void);
+
+void __enable_pae(void);
+void x64mm_enable_paging(void);
+
+void load_pml4_table(void *phy_addr);
+void x64mm_load_pml4_table(unsigned long phy_addr);
+void x64mm_refresh_cr3(void);
+
+// Wrapper
+unsigned long 
+virtual_to_physical ( 
+    unsigned long virtual_address, 
+    unsigned long pml4_va );
+
+// IN:
+// Endereço virtual do diretório de páginas.
+// Índice da entrada no diretório indicado.
+// Endereço virtual da tabela de páginas.
+// Endereço físico da região de 2MB que queremos mapear.
+// As flags usadas em todas as entradas da pagetable
+// e na entrada do diretório de páginas.
+int 
+mm_fill_page_table( 
+    unsigned long directory_va, 
+    int           directory_entry,
+    unsigned long pt_va,
+    unsigned long region_2mb_pa,
+    unsigned long flags );
+
+//unsigned long slab_2mb_extraheap2(void);
+//unsigned long slab_2mb_extraheap3(void);
+
+
+#endif    
+
