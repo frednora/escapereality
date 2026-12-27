@@ -107,43 +107,6 @@ static void update_children(int fd);
 
 // =====================================================
 
-
-/**
- * Generic syscall stub for x86_64.
- * num   The syscall number (placed in rax)
- * arg1  First argument (placed in rdi)
- * arg2  Second argument (placed in rsi)
- * arg3  Third argument (placed in rdx)
- * return      Result from the kernel (returned in rax)
- */
-
-// "a"(num)  → RAX = syscall number
-// "D"(arg1) → RDI = first argument
-// "S"(arg2) → RSI = second argument
-// "d"(arg3) → RDX = third argument
-
-unsigned long 
-syscall3 (
-    unsigned long num, 
-    unsigned long arg1, 
-    unsigned long arg2, 
-    unsigned long arg3 ) 
-{
-    unsigned long ret=0;
-
-    asm volatile (
-        "syscall \n"
-        : "=a" (ret)                    // Output: rax contains the return value
-        : "a" (num),                    // Input: rax = syscall number
-          "D" (arg1),                   // Input: rdi = arg1
-          "S" (arg2),                   // Input: rsi = arg2
-          "d" (arg3)                    // Input: rdx = arg3
-        : "rcx", "r11", "memory"        // Clobbers: syscall changes rcx and r11
-    );
-
-    return (unsigned long) ret;
-}
-
 // For visual effects
 // #todo: We need to implement this kind of worker inside the library
 static void on_button_pressed(int button_id)
@@ -434,10 +397,13 @@ static void update_children(int fd)
 // footer
 //
 
-    libgui_set_ui_component_position(
-        uic_footer, 0, wi.cr_height - 24 );
-    libgui_set_ui_component_dimension(
-        uic_footer, wi.cr_width, 24 );
+    unsigned long FooterLeft   = 0;
+    unsigned long FooterTop    = (wi.cr_height -24); 
+    unsigned long FooterWidth  = wi.cr_width;
+    unsigned long FooterHeight = 24;
+
+    libgui_set_ui_component_position(uic_footer, FooterLeft, FooterTop);
+    libgui_set_ui_component_dimension(uic_footer, FooterWidth, FooterHeight);
     libgui_set_ui_component_flags(uic_footer, (0x0001 | 0x0002));
     libgui_redraw_ui_component(uic_footer, dc00);
 }
@@ -813,19 +779,6 @@ int main(int argc, char *argv[])
 
 
 // =========================================
-// #test
-// Testing the syscall3 function 
-
-    // #ps
-    // #bugbug
-    // The syscall is firing and the body of the handler in ring 0 is working, 
-    // but its not returning ro the caller here.
-
-    //syscall3(999, 0, 0, 0);  // Invalid syscall number for testing
-
-    //asm ("int $3 \n");
-
-// =========================================
 // Main window
 
     unsigned long mw_style = WS_APP;
@@ -1100,14 +1053,17 @@ int main(int argc, char *argv[])
 */
 
 // Create footer component
+
+    unsigned long FooterLeft   = 0;
+    unsigned long FooterTop    = (wi.cr_height -24); 
+    unsigned long FooterWidth  = wi.cr_width;
+    unsigned long FooterHeight = 24;
+
     uic_footer =
         libgui_create_ui_component(
             dc00,
             UI_COMPONENT_FOOTER,
-            0, 
-            wi.cr_height -24, 
-            wi.cr_width, 
-            24,
+            FooterLeft, FooterTop, FooterWidth, FooterHeight,
             "-- footer --", 
             (0x0001 | 0x0002)
         );
