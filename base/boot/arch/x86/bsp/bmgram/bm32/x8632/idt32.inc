@@ -1,9 +1,7 @@
-;
-; Arquivo: idt.inc
-; Descrição:
+; idt.inc
+; Descriï¿½ï¿½o:
 ;     A IDT do Boot Manager.
 ;     2015 - Fred Nora
-
 
 ;====================================================;
 ;  Idt.                                              ;
@@ -1823,6 +1821,6 @@ lidt_opcode:
     dd idt ;.long idt # + KRN_BASE
 	
 ;
-;fim
+; End
 ;
 

@@ -1,9 +1,8 @@
+; fs/fat16header.inc
 ;
-; File: fs\fat16header.inc
-;
-;     Header de suporte para o módulo fat16 do Boot Manager.
+;     Header de suporte para o mï¿½dulo fat16 do Boot Manager.
 ;     Oferece suporte ao sistema de arquivos fat16 em 32bit.
-;     O propósito principal é carregar o sistema operacional 
+;     O propï¿½sito principal ï¿½ carregar o sistema operacional 
 ; se ele estiver em um sistema de arquivos fat16.
 ; 2015 - Created by Fred Nora.
 
@@ -43,10 +42,10 @@ IMAGE_ADDRESS_ENTRY_POINT  equ 0x00021000
 FAT16_IMAGE_ADDRESS  equ 0x00020000 
 
 ;
-; Partição 0, Padrões do sistema.
+; Partiï¿½ï¿½o 0, Padrï¿½es do sistema.
 ;
 
-; Valores para formatação com imdisk. 
+; Valores para formataï¿½ï¿½o com imdisk. 
 ; (volume 31MB)
 FAT16_MBR_LBA       equ  0
 FAT16_VBR_LBA       equ  63
@@ -61,10 +60,10 @@ FAT16_ROOTDIR_ADDRESS   equ  0x001C0000
 FAT16_DATAAREA_ADDRESS  equ  0x00100000
 
 ;
-; As quatro partições.
+; As quatro partiï¿½ï¿½es.
 ; 
 
-;Partição 0.
+;Partiï¿½ï¿½o 0.
 P0_VBR_LBA           equ 63
 P0_FAT_LBA           equ 67
 P0_ROOTDIR_LBA       equ 559
@@ -74,7 +73,7 @@ P0_FAT_ADDRESS       equ 0x00060000
 P0_ROOTDIR_ADDRESS   equ 0x00080000
 P0_DATAAREA_ADDRESS  equ 0x00100000
 
-;Partição 1.
+;Partiï¿½ï¿½o 1.
 P1_VBR_LBA           equ 0 
 P1_FAT_LBA           equ 0 
 P1_ROOTDIR_LBA       equ 0 
@@ -84,7 +83,7 @@ P1_FAT_ADDRESS       equ 0x00060000
 P1_ROOTDIR_ADDRESS   equ 0x00080000
 P1_DATAAREA_ADDRESS  equ 0x00100000
 
-;Partição 2.
+;Partiï¿½ï¿½o 2.
 P2_VBR_LBA           equ 0 
 P2_FAT_LBA           equ 0 
 P2_ROOTDIR_LBA       equ 0 
@@ -94,7 +93,7 @@ P2_FAT_ADDRESS       equ 0x00060000
 P2_ROOTDIR_ADDRESS   equ 0x00080000
 P2_DATAAREA_ADDRESS  equ 0x00100000
 
-;Partição 3.
+;Partiï¿½ï¿½o 3.
 P3_VBR_LBA           equ 0 
 P3_FAT_LBA           equ 0 
 P3_ROOTDIR_LBA       equ 0 
@@ -105,7 +104,7 @@ P3_ROOTDIR_ADDRESS   equ 0x00080000
 P3_DATAAREA_ADDRESS  equ 0x00100000
 
 ;
-; Variáveis.
+; Variï¿½veis.
 ;
 
 fat16_datasector    dw 0x0000
@@ -120,11 +119,11 @@ g_image_entrypoint  dd 0
 
 
 ;
-; Reserva espaço para trabalhar o caminho atual.
+; Reserva espaï¿½o para trabalhar o caminho atual.
 ;
 
 ; #todo: 
-; Talvez não precise ser tão grande ainda.
+; Talvez nï¿½o precise ser tï¿½o grande ainda.
 CURRENT_PATH:
     TIMES 256 DB 0x00 
 
@@ -132,7 +131,7 @@ CURRENT_PATH:
 ;Caminhos strings.
 ;
 PATH:
-    .atual:     dd 0    ;Endereço do nome do caminho atual.	
+    .atual:     dd 0    ;Endereï¿½o do nome do caminho atual.	
     .root_p0    db "volume0:/root"   ,0
     .root_p1    db "volume1:/root"   ,0
     .root_p2    db "volume2:/root"   ,0
@@ -154,22 +153,22 @@ PATH:
 ;-------------------
 ; Volume strings.
 ; @todo: Tem muita string aqui.
-; O número do volume não tem relação
-; com o disco que o volume está.
+; O nï¿½mero do volume nï¿½o tem relaï¿½ï¿½o
+; com o disco que o volume estï¿½.
 ; Pois cada volume pode estar em um disco diferente.
 ;
 
 VOLUME:
 
-;Número do volume atual.
+;Nï¿½mero do volume atual.
 .number: 
     db  0
 .separador:
     db ":",0
-;Endereço do nome do volume atual.
+;Endereï¿½o do nome do volume atual.
 .atual:
     dd  0
-;Estamos no Boot Manager antes de qualquer partição.
+;Estamos no Boot Manager antes de qualquer partiï¿½ï¿½o.
 .boot_manager:  
     db "bm-shell::", 0  
 .p0_name: db "volume0" ,0
@@ -188,7 +187,7 @@ VOLUME:
 DIRECTORY:
     ;.number:       db 0
     .separador     db "/",0
-    .atual:        dd 0            ;Endereço do nome do diretório atual.
+    .atual:        dd 0            ;Endereï¿½o do nome do diretï¿½rio atual.
     .boot_manager  db 0            ;No caso do Boot Manager.
     .boot          db "/boot"   ,0
     .system        db "/system" ,0
@@ -199,8 +198,8 @@ DIRECTORY:
 ;
 ; Nome do arquivo.
 ;
-fat16_ImageName      db 0    ;Salva aqui um endereço de um nome de arquivo.
-fat16_ImageAddress   dd 0    ;Salva aqui o endereço do nome do arquivo.
+fat16_ImageName      db 0    ;Salva aqui um endereï¿½o de um nome de arquivo.
+fat16_ImageAddress   dd 0    ;Salva aqui o endereï¿½o do nome do arquivo.
 fat16_Buffer         dd 0    ;Buffer do arrquivo.
 
 ;
@@ -262,9 +261,9 @@ msg_fat16_step5 db "Step5: Loading file"        ,13,10,0
 
 ; File.
 msg_file_ok:
-    db "[BM.BIN]: File found", 13, 10, 0
+    db "BM: File found", 13, 10, 0
 msg_file_not_found: 
-    db "[BM.BIN]: File not found" , 13, 10, 0
+    db "BM: File not found" , 13, 10, 0
 
 ;
 ; End

@@ -1,5 +1,4 @@
-;
-; File: start.inc 
+; start.inc 
 ;    stage3
 ; Descricao: 
 ;     Inicio do modo protegido. 
@@ -28,8 +27,9 @@
 ;    EBX = 0
 ;    ECX = 0
 ;    EDX = 0
+.
 ; History:
-;     2015 - Created by Fred Nora.
+;     2015 - Created by Fred Nora
 
 
 ;;=======================================================
@@ -87,7 +87,7 @@ startSetupMode:
 
     ;; default
     jmp startCLI 
-    jmp $
+    ; jmp $
 
 ;;
 ;; ============================================================
@@ -154,15 +154,15 @@ startShellLoop:
     pop esi
 
     jmp os_command_line
-    jmp $
+    ; jmp $
 
 
 ; Strings:
 
 start_msg_saving_metafile: 
-    DB 'start.inc: Saving metafile..', 13, 10, 0
+    DB 'start: Saving metafile', 13, 10, 0
 start_msg_rebooting: 
-    DB 'start.inc: Rebooting..',       13, 10, 0
+    DB 'start: Rebooting', 13, 10, 0
 
 
 ; =================================
@@ -800,16 +800,16 @@ setup_buffer:
 ; Start mensagens.
 
 startMsgTest1:      
-    db "BM-start: startGUI:",            13, 10, 0
+    db "BM-start: startGUI:", 13, 10, 0
 msg_start_ok:       
-    db "BM-startGUI: OK",                13, 10, 0
+    db "BM-startGUI: OK", 13, 10, 0
 msg_start_jumping:  
-    db "BM-startGUI: Jumping to BL.BIN", 13, 10, 0
+    db "BM-startGUI: Jumping to bootloader", 13, 10, 0
 msg_start_sig:      
-    db "BM-startGUI: PE sig fail",       13, 10, 0
+    db "BM-startGUI: PE sig fail", 13, 10, 0
 
 
 ;
-; End.
+; End
 ;
 

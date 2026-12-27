@@ -1,30 +1,23 @@
-;
-; File: lib16/s2menu16.inc:
-;
-; Descrição:
-;     Menu inicial do Boot Manager. (16bit).
-;     OBS: O menu de 16bit do Boot Manager está cancelado.
-;
-; 2015 - Created by Fred Nora.
-;
-
+; s2menu16.inc:
+; Initialization menu for the boot manager (16bit)
+; #ps: The 16bit menu is suspended?
+; 2015 - Created by Fred Nora
 
 ;--------------------------------------
-; MenuMain:
-;     O usuário escolhe uma opção de inicialização.
-;
+; The user selects the initialization option.
 MenuMain:  	
-    ;    #Cancelado!
+    ;
+    ; #ps: suspended
+    ;
     RET
 
 ;
 ; Estruturas de dados para o menu do Boot Manager.
 ;
 
-;Título.
-menu_titulo1 db "16BIT Boot Manager ", BOOTMANAGER_VER, 0
+; menu_titulo1:  db "16BIT Boot Manager ", BOOTMANAGER_VER, 0
 
 ;
-; End.
+; End
 ;
 

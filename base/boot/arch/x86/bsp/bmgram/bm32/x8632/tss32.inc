@@ -1,10 +1,6 @@
-;
-; Arquivo: tss.inc 
-;
-; Descrição:
-;     Para configuração de TSS feita pelo Boot Manager.
-;
-
+; tss32.inc
+; 32bit tss support for the boot manager.
+; Created by Fred Nora
 
 ;
 ;tss0
@@ -89,5 +85,5 @@ tss1:
 
 	
 ;
-;fim
+; End
 ;

@@ -1,24 +1,22 @@
+; installer.inc
 ;
-; Arquivo: installer.inc
-;
-; Descrição:
-;     @todo: Essa é uma tentativa de criar algum tipo de instalação
+; Descriï¿½ï¿½o:
+;     @todo: Essa ï¿½ uma tentativa de criar algum tipo de instalaï¿½ï¿½o
 ;            e montagem do sistema de arquivos.
-;            Que seja na verdade apenas formatação da partição de boot. 
-;            Instalação do META$FILE e arqivos de inicialização. 
+;            Que seja na verdade apenas formataï¿½ï¿½o da partiï¿½ï¿½o de boot. 
+;            Instalaï¿½ï¿½o do META$FILE e arqivos de inicializaï¿½ï¿½o. 
 ;            Obs: Tem biblioteca em 32it tentando fazer montagem de file system.
 ; 
 ;
-;            (1024) - lba da área de transferência.
+;            (1024) - lba da ï¿½rea de transferï¿½ncia.
 ;
 ;
-; Versão: 1.0, 2015, 2016.
+; Versï¿½o: 1.0, 2015, 2016.
 ;
 
 
-
 ;
-; Definições.
+; Definitions
 ;
 
 
@@ -27,9 +25,8 @@ IMG_SIZE     equ 64          ;@todo: Valor desatualizado.
 
 
 
- 
 ;
-; Variáveis.
+; Variables
 ;
 
 
@@ -37,12 +34,11 @@ IMG_LBA_ORIGEM:  dd 0
 IMG_LBA_DESTINO: dd 0   
 
 
-
 ;---------------------------------------------
 ; install_bootloader: 
 ;
-;     Instala o Boot Loader que está na area de transferência.
-;     Obs: Isso é um test.
+;     Instala o Boot Loader que estï¿½ na area de transferï¿½ncia.
+;     Obs: Isso ï¿½ um test.
 ;
 install_bootloader:
 
@@ -83,11 +79,11 @@ install_bootloader:
 .done:
 	mov dword [bootloader_install_status], dword 1
 	
-	;avisa que o bl.bin está instalado.
+	;avisa que o bl.bin estï¿½ instalado.
 	mov eax, dword 1
 	call blconfig_alterar_status_bl32	
 	
-	;salvar permanentemente as alterações
+	;salvar permanentemente as alteraï¿½ï¿½es
 	call blconfig_salvar_alteracoes
 	
 	mov esi, installer_done_string
@@ -99,7 +95,7 @@ install_bootloader:
 ;------------------------------------------
 ; transf_load_image: 
 ;     Carrega imagem da lba de tranferencia 
-;     para a memória de tranferência.
+;     para a memï¿½ria de tranferï¿½ncia.
 ;	
 transf_load_image:
 	call init_ide0_master
@@ -117,7 +113,7 @@ transf_load_image:
 	mov dword [.lba], eax 
 	
 	;prepara o contador
-	mov ecx, dword IMG_SIZE    ;Tamanho da partição.
+	mov ecx, dword IMG_SIZE    ;Tamanho da partiï¿½ï¿½o.
 
 	;Coloca um setor no buffer.	
 .load_sector:	
@@ -141,8 +137,8 @@ transf_load_image:
 
 ;------------------------------------
 ; transf_save_image:
-;     Salva uma imagem da memória de tranferencia 
-;     para o início da área de dados.
+;     Salva uma imagem da memï¿½ria de tranferencia 
+;     para o inï¿½cio da ï¿½rea de dados.
 ;	
 transf_save_image:
 	call init_ide0_master
@@ -235,7 +231,7 @@ transferir:
 	mov dword [IMG_LBA_ORIGEM], eax
 
 	
-	;carrega na memória.
+	;carrega na memï¿½ria.
 	call transf_load_image
     jc .fail	
 	
@@ -261,16 +257,15 @@ transferir:
 
 
 ;
-; Mensagens.
+; Messages
 ;
 
-msg_transf_image_carregado  db "[Installer:] Arquivo carregado!", 13,10,0
-msg_transf_image_save       db "[Installer:] Arquivo salvo.", 13,10,0
-installer_done_string       db "[Installer:] Done!",13,10,0
-msg_transf_fail             db "[Installer:] Fail!",13,10,0
-msg_installer_bl_not_found  db "[Installer:] bl.bin not found",13,10,0	
-
+msg_transf_image_carregado  db "Installer: file loaded", 13,10,0
+msg_transf_image_save       db "Installer: file saved", 13,10,0
+installer_done_string       db "Installer: Done",13,10,0
+msg_transf_fail             db "Installer: Fail",13,10,0
+msg_installer_bl_not_found  db "Installer: bootloader not found",13,10,0	
 
 ;
-;fim.
+; End
 ;

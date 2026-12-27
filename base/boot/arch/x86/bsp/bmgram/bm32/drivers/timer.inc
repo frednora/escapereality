@@ -1,15 +1,15 @@
 ;
-; File: drivers\timer.inc
+; File: drivers/timer.inc
 ;
-; Descrição:
+; Descriï¿½ï¿½o:
 ;     PIT.
 ;     Rotinas de gerenciamento de tempo para o Boot Manager.
 ;
 ;  Obs:
-;      O Boot Manager não faz task switch.
-;      A rotina aqui deve ser mínima.
+;      O Boot Manager nï¿½o faz task switch.
+;      A rotina aqui deve ser mï¿½nima.
 ;
-; Histórico:
+; Histï¿½rico:
 ;     2015 - Created.
 ;     2017 - Revision.
 ;
@@ -57,8 +57,7 @@ timer_provisorio:
 ;
 timer_interrupt:
 	jmp __irq0
-    jmp $
-	
+    ; jmp $
 	
 ;===================================================
 ; timerInit:
@@ -70,5 +69,5 @@ timerInit:
 
 	
 ;
-;fim
+; End
 ;

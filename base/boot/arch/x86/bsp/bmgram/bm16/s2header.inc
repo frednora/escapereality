@@ -75,11 +75,7 @@ BL_LBA      equ  0
 ;------------------------------------
 
 
-
-
-
-
-; Defini��es.
+; Definitions
 
 ;;
 ;; #BUGBUG: 
@@ -94,21 +90,25 @@ BL_LBA      equ  0
 ;; es:bx    "Os valores aqui s�o referentes ao offset apenas."
 ;;          "Lembrese de configurar a base na rotina" 
 ;;
-;Valores para formata��o com imdisk. (volume 31mb)
-S2_FAT16_VBR_ADDRESS       equ 0x0000; 0x001A0000  ;0x00020000.
-S2_FAT16_VBR_LBA           equ 63 ;134         ;vbr.
-S2_FAT16_FAT_ADDRESS       equ 0x1000 ;0x001B0000  ;0x00060000.
-S2_FAT16_FAT_LBA           equ 67 ;136         ;fat1. 
-S2_FAT16_ROOTDIR_ADDRESS   equ 0x2000 ;0x001C0000  ;0x00080000.
-S2_FAT16_ROOTDIR_LBA       equ 559 ;264         ;root.
-S2_FAT16_DATAAREA_ADDRESS  equ 0x3000 ;0x00100000
-S2_FAT16_DATAAREA_LBA      equ 591 ;296         ;data. 
-;;... 
 
+; #ps:
+; We got these values for the first time ever when
+; we formated a dummy disk using imdisk (31mb/32mb volume)
+; SinCe then we are using these values everywhere.
 
-;Modos de inicializa��o.
-BOOTMODE_SHELL  EQU 1    ;Shell do Boot Manager em modo texto.
-BOOTMODE_GUI    EQU 2    ;GUI.
+S2_FAT16_VBR_ADDRESS       equ  0x0000    ; 0x001A0000  ;0x00020000.
+S2_FAT16_VBR_LBA           equ  63        ; vbr
+S2_FAT16_FAT_ADDRESS       equ  0x1000    ; 0x001B0000  ;0x00060000.
+S2_FAT16_FAT_LBA           equ  67        ; fat1 
+S2_FAT16_ROOTDIR_ADDRESS   equ  0x2000    ; 0x001C0000  ;0x00080000.
+S2_FAT16_ROOTDIR_LBA       equ  559       ; root
+S2_FAT16_DATAAREA_ADDRESS  equ  0x3000    ; 0x00100000
+S2_FAT16_DATAAREA_LBA      equ  591       ; data 
+;; ... 
+
+; Initialization modes
+BOOTMODE_SHELL  EQU  1  ; mini shell
+BOOTMODE_GUI    EQU  2  ; GUI
 
 ;
 ; Kernel info:
@@ -116,7 +116,6 @@ BOOTMODE_GUI    EQU 2    ;GUI.
 ;
 ; O KERNEL.BIN ser� carregado em 0x00100000 pelo BL.BIN.
 ;
-
 
 ;@todo: bug bug (trocar)
 ;Esses Valores est�o errados, o certo � 0x00100000.
@@ -217,13 +216,14 @@ msg_s2_activating_mode:
 msg_s2_failure:               
     db "s2: No sig", 13, 10, 0  
 
-; msg
+; What ?
 msg_iniciando_bootmanager:
     db "s2: Initializing", 13, 10, 0
 
 msg_kernel_carregado:
     db "s2: Loading", 13, 10, 0
 
+; Shuttting of the floppy disk motor
 msg_desligando_disquete:
     db "s2: Motor off", 13, 10, 0
 
@@ -239,37 +239,21 @@ msg_tudo_carregado:
 msg_back:
     db "s2: RM",0
 
-;msg
-msgfile1:
-    db "s2: L",0 
-msgLoading:
-    db "s2: L",0
-msgFailure:
-    db "s2: NOT FOUND",0
-msgFim:
-    db "s2: Loaded",0
-msgOK:
-    db "s2: Executing app",0
 
-; #bugbug: This is wrong
-msgCRLF:
-    db " ", 0
+msgfile1:     db "s2: L",0 
+msgLoading:   db "s2: L",0
+msgFailure:   db "s2: NOT FOUND",0
+msgFim:       db "s2: Loaded",0
+msgOK:        db "s2: Executing app",0
+msgProgress:  db ".",0
 
-; Dot
-msgProgress:
-    db ".",0
+; debug
+debug_msg_1:     db "s2: Press any key",0
+debug_msg_2:     db "s2: Loaded",0
+debug_msg_3:     db "s2: F",0
+debug_msg_done:  db "s2: Loaded, returning",0
 
-;debug
-debug_msg_1:
-    db "s2: Press any key",0
-debug_msg_2:
-    db "s2: loaded.",0
-debug_msg_3:
-    db "s2: F",0
-debug_msg_done:
-    db "s2: Loaded, returning",0
 
-; Outros
 s_a20:
     db "s2: A20", 13, 10, 0 
 s_test_mode12h:               
@@ -291,14 +275,11 @@ msg_s2fat16_Failure:
 msg_s2file_ok:
     db 'File found', 13, 10, 0
   
-msg_s2fat16_step1:
-    db '~1', 13, 10, 0
-msg_s2fat16_step2:
-    db '~2', 13, 10, 0
-msg_s2fat16_step3:
-    db '~3', 13, 10, 0
-msg_s2fat16_step4:
-    db '~4', 13, 10, 0
+; FAT
+msg_s2fat16_step1:  db '~1', 13, 10, 0
+msg_s2fat16_step2:  db '~2', 13, 10, 0
+msg_s2fat16_step3:  db '~3', 13, 10, 0
+msg_s2fat16_step4:  db '~4', 13, 10, 0
 
 ;
 ; End

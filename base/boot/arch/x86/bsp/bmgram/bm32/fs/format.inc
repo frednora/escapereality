@@ -1,13 +1,13 @@
 ;
-; Arquivo: fs\format.inc 
+; Arquivo: fs/format.inc 
 ;
-; Descrição: 
+; Descriï¿½ï¿½o: 
 ;     Formata um volume.
 ;
 ;     Obs:
-;     Por enquanto formata o diretório raiz do disco 0.
+;     Por enquanto formata o diretï¿½rio raiz do disco 0.
 ;
-; Versão 1.0, 2015.
+; Versï¿½o 1.0, 2015.
 ;
 
 
@@ -56,7 +56,7 @@ format_disk:
 	;call make_boot
 	
 
- 	;avisa que o novo bl.bin nao está instalado.
+ 	;avisa que o novo bl.bin nao estï¿½ instalado.
 	mov eax, dword 0
 	call blconfig_alterar_status_bl32
 	mov dword [bootloader_install_status], dword 0	
@@ -81,7 +81,7 @@ apaga_root:
 	
 	call load_root_first_sector 
   
-	mov edi, FAT16_ROOTDIR_ADDRESS    ;Início do diretório raiz.
+	mov edi, FAT16_ROOTDIR_ADDRESS    ;Inï¿½cio do diretï¿½rio raiz.
 	
     ;prepara o contador de entradas.
     mov ecx, 16     ; 16 entradas do primeiro setor
@@ -93,7 +93,7 @@ apaga_root:
 	mov al, byte '$'    ;0 ZERO!
     stosb              
 	
-	add edi, dword 31    ;Próxima entrada.
+	add edi, dword 31    ;Prï¿½xima entrada.
 	
 	LOOP .loop_apaga_root
 ;--	 
@@ -123,7 +123,7 @@ apaga_fat:
   
     ;prepara o contador de entradas.
     mov ecx, 64                   ;64 entradas do primeiro setor.
-	mov edi, FAT16_FAT_ADDRESS    ;Início da FAT.
+	mov edi, FAT16_FAT_ADDRESS    ;Inï¿½cio da FAT.
 	
   ;++
 .loop_apaga_fat:
@@ -149,18 +149,18 @@ apaga_fat:
     ret
 	
 
-;Inicializa o módulo	
+;Inicializa o mï¿½dulo	
 ;formatInit:
 ;    nop
 ;	 ret 
 	
 ;Mensagens.	
-msg_format1 db "Apagando Root..",13,10,0	
-msg_format2 db "Apagando FAT..",13,10,0
+msg_format1 db "Apagando Root",13,10,0	
+msg_format2 db "Apagando FAT",13,10,0
 ;msg_format3 db "apagado",13,10,0
 
 ;
-;fim.
+; End
 ; 
    
    

@@ -1,5 +1,4 @@
-;
-; Arquivo: font32.inc
+; font32.inc
 ;
 ; Descrição:
 ;    Obs: Espaço reservado para uma font para 32 bit.

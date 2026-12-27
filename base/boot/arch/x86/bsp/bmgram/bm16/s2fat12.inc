@@ -1,5 +1,4 @@
-;
-; File: lib16/s2fat12.inc
+; s2fat12.inc
 ;
 ; Descri��o:
 ;     Suporte ao sistema de arquivos fat12 para 16bit real mode.
@@ -7,9 +6,8 @@
 ; emuladores de floppy.
 ;
 ; History:
-;     2013 - Created by Fred Nora.
+;     2013 - Created by Fred Nora
 ;
-
 
 ;---------------------------------------------------------------------
 ; ReadSectors: 
@@ -265,6 +263,7 @@ msg_debug_end  db "fat12: 4 Ok",0
 
 buffer:       
     times (512*2) db 0
+
 ;
-; End.
+; End
 ;

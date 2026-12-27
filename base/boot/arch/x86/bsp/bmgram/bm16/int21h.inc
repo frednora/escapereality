@@ -1,5 +1,6 @@
 ; int21.inc
 ; The interrupt 021h worker.
+; Created by Fred Nora
 
 
 ; called by the handler
@@ -32,4 +33,5 @@ int21h_handler:
     IRET 
 
 int21h_message00:
-    db "finish.inc: Hello from 21h", 13, 10, 0
+    db "int21h: Hello from 21h", 13, 10, 0
+

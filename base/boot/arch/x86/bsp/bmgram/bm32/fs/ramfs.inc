@@ -1,17 +1,16 @@
+; ramfs.inc
 ;
-; Arquivo: ramfs.inc
-;
-; Descrição:
+; Descriï¿½ï¿½o:
 ;     Um pequeno suporte a um sistema de arquivos em ram. (virtual)
-;     *** Isso é um teste.
-;     Carrega uma partição
+;     *** Isso ï¿½ um teste.
+;     Carrega uma partiï¿½ï¿½o
 ;
 ; Obs: 
-;     Pode conter o núcleo e seus módulos. 
+;     Pode conter o nï¿½cleo e seus mï¿½dulos. 
 ;     ( 128 setores cada modulo)
 ;
-; partição 0 -  - lba 2048 até 4095. FAT16
-; partição 1 - 4096 ...  RAMFS
+; partiï¿½ï¿½o 0 -  - lba 2048 atï¿½ 4095. FAT16
+; partiï¿½ï¿½o 1 - 4096 ...  RAMFS
 ;
 ; cada arquivo tem 64 k
 ; inicio do arquivo 0 =  (RAMFS_ADDRESS) + (0*128) /FILE 1
@@ -31,7 +30,7 @@ RAMFS_SIZE     EQU 2048
 
 ;------------------------------------
 ; ramfs_load_virtual_disk:
-;     Carrega o disco virtual na memória em 0x8000.
+;     Carrega o disco virtual na memï¿½ria em 0x8000.
 ;
 ramfs_load_virtual_disk:
     
@@ -44,7 +43,7 @@ ramfs_load_virtual_disk:
 	mov dword [.lba], eax 
 	
 	;prepara o contador
-	mov ecx, dword RAMFS_SIZE   ; tamanho da partição
+	mov ecx, dword RAMFS_SIZE   ; tamanho da partiï¿½ï¿½o
     ;coloca um setor no buffer.
 .load_sector:		
 	mov eax, dword [.buffer] ;buffer
@@ -69,14 +68,13 @@ ramfs_load_virtual_disk:
 ;	ret
 
 ;
-; Mensagens.
+; Messages
 ;
 
-msg_disco_carregado db "[ramfs:] Disco virtual carregado!", 13,10,0
+msg_disco_carregado db "ramfs: Virtual disk loaded", 13,10,0
 	
 ;
-; fim.
+; End
 ;	
 
-	
 	
