@@ -80,13 +80,13 @@ Mode_Info:	                                              ;
 ;=========================================================;
 ; Reserved                                                ;
 ;=========================================================;
-    ModeInfo_Reserved       times 190 db 0      
-    ; Mode_Info is now 256 bytes                  ;
+    ModeInfo_Reserved  times 190 db 0                     ;
+; Mode_Info is now 256 bytes                              ;
 ;=========================================================;
 ; VESA MODE INFORMATION END                               ;
 ;=========================================================;
 ;
-; Space for info ret by vid BIOS.
+; Space for info ret by vid BIOS
 ;
 
 VESAINFO: 
@@ -95,6 +95,7 @@ VESAINFO:
 	
 ;MODEINFO:
 ;    times  256  db  0
+
 
 ;
 ;-------------------------------------------------------------------
@@ -105,8 +106,8 @@ VESAINFO:
 ;
 	
 ;
-; 0x4112 is 640x480x24bit	(*inicializa��o)   (3 bytes por pixel) 
-; 0x4115 is 800x600x24bit	(*gui)             (3 bytes por pixel) 
+; 0x4112 is 640x480x24bit
+; 0x4115 is 800x600x24bit
 ; 0x4118 is 1024x768x24bit   	
 ; 0x411B is 1280x1024x24bit	
 ; 0x4129 is 640x480x32bit
@@ -146,23 +147,34 @@ VESAINFO:
 
 ; Video modes:
 ; ============
+;
+; Qemu:
+;
+;
+; VMware:
+; 
+;
 ; VirtualBox:
 ; Oracle VirtualBox: 0x????   640x480x24bpp
-; Oracle VirtualBox: 0x0115   800x600x24BPP*
+; Oracle VirtualBox: 0x0115   800x600x24BPP
 ; Oracle VirtualBox: 0x0118  1024x768x24BPP
+;
 ;
 ; Nvidia GeForce:  
 ; GeForce_8400_GS equ 0x06E4  
-; GeForce 8400 GS: 0x0115   800x600x32BPP
+; GeForce 8400 GS: 0x0115   800x600x32BPP 
+;
+
 
 ;
 ; Define a placa de video
 ;
-;1 = oracle virtual machine.
-;2 = nvidia geforce
+; 1 = oracle virtual machine.
+; 2 = nvidia geforce
 ;
+
 my_video_card: dd 0
-;CurrentVideoCard: dd 0
+; CurrentVideoCard: dd 0
 
 ;-------------------------------------------------- 
 ; stage2_init_vesa:
@@ -173,12 +185,16 @@ my_video_card: dd 0
 ; 0x4115  ;800 x 600   (geforce=32bpp,oraclevm=24bpp) 
 ; 	;mov bx, 4112h    ;640x480x32bpp.
 
-stage2_init_vesa:
+stage2_init_vesa_old:
+
     pusha
-	
+
+; Add the mode number
+; bx = (4000h | video mode)
     mov bx, 4000h
-	add bx, word [META$FILE.VIDEO_MODE]    ; Add the mode number.
-	
+	add bx, word [META$FILE.VIDEO_MODE]
+
+; Get VBE mode info
 	mov ax, 4f01h
     mov di, Mode_Info   
     mov cx, bx
@@ -189,7 +205,52 @@ stage2_init_vesa:
 	
 	popa	
 	ret
-	
+
+;VBE_MODE        equ 0x0118          ; 1024x768x24/32 (hardware-dependent)
+LFB_FLAG        equ (1 << 14)       ; Request Linear Framebuffer
+
+; #test
+stage2_init_vesa:
+
+    push es
+    xor ax, ax
+    mov es, ax
+
+    ; 1. Query mode info into ES:DI (ModeInfoBlock)
+    mov ax, 0x4F01
+    mov cx, word [META$FILE.VIDEO_MODE]  ;VBE_MODE
+    mov di, Mode_Info ;mode_info_block
+    int 0x10
+    cmp ax, 0x004F
+    jne .fail
+
+    ; 2. Set VBE mode with LFB enabled (bit 14 of BX)
+    mov ax, 0x4F02
+    mov cx, word [META$FILE.VIDEO_MODE]
+    add cx, LFB_FLAG
+    mov bx, cx
+    xor di, di                      ; CRTCInfoBlock unused (bit 11 clear)
+    int 0x10
+    cmp ax, 0x004F
+    jne .fail
+
+    pop es
+    clc
+    ret
+
+.fail:
+    pop es
+
+	pusha
+    call Window.StatusBar
+    mov si, msg_vesa_fail
+    call PoeString
+    popa
+
+    stc
+    ret
+
+; ------------------------------
 
 ; search_vesa:
 ; Check if the firmware supports VESA or not.
@@ -214,6 +275,9 @@ search_vesa:
 
 ; VESA OK
 .vesaOK:   
+
+; #bugbug
+; What is this?????
 
     ; Prepare it to show the version mumber.
 	mov ax, word [di+4]
@@ -285,12 +349,16 @@ s2vesaSearchVESA:
 ; Messages
 ;
 
+msg_vesa_fail:
+    db "s2: vesa FAIL",13,10,0		
 msg_no_machine:
-    db "s2: vesa: No machine",13,10,0		
+    db "s2: vesa No machine",13,10,0		
 msg_no_vesa:
-    db "s2: vesa: No VESA",13,10,0
+    db "s2: vesa No VESA",13,10,0
 msg_ver_vesa:
-    db "s2: vesa: Ver",13,10,0	
+    db "s2: vesa: Ver ",
+    db "                               ",
+    db 13,10,0	
 
 ;
 ; End

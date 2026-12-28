@@ -223,9 +223,16 @@ xxx_Config:
 ; gui mode.
 ; Initialize Gramado boot loader.
 ;   ## SET UP BOOT MODE ##
+
 .xxxxGUI:
-    mov word [META$FILE.VIDEO_MODE], G_VIDEO_MODE
-    mov byte [META$FILE.GRAMADO_MODE], 0x02     ; GRAMADO MODE: HOME 800x600
+
+; #ps: 
+; + We are using the default VESA video mode
+; + Gramado mode
+; See: main.asm
+
+    mov word [META$FILE.VIDEO_MODE],    VESA_DEFAULT_VIDEO_MODE
+    mov byte [META$FILE.GRAMADO_MODE],  GRAMADO_DEFAULT_MODE
     mov al, byte BOOTMODE_GUI
     call set_boot_mode
     JMP do_rm_startgui  ; pm.inc

@@ -144,7 +144,7 @@
 ;   0x02 = 800x600 (home, default)
 ;   0x03 = 1024x768 (p2)
 ;
-; G_VIDEO_MODE:
+; VESA_DEFAULT_VIDEO_MODE:
 ;   0x0112 = 640x480x24bpp (default)
 ;   0x0115 = 800x600x24bpp
 ;   0x0118 = 1024x768x24bpp
@@ -170,10 +170,10 @@ GRAMADO_DEFAULT_MODE EQU  0x02  ; home        800x600
 ;; It works on nvidia geforce too, but with 32bpp.
 
 ;; 24bpp on qemu
-;; G_VIDEO_MODE EQU  0x010F    ;320x200
-G_VIDEO_MODE EQU  0x0112    ;640x480
-;; G_VIDEO_MODE EQU  0x0115    ;800x600
-;; G_VIDEO_MODE EQU  0x0118    ;1024x768
+;; VESA_DEFAULT_VIDEO_MODE EQU  0x010F    ;320x200
+VESA_DEFAULT_VIDEO_MODE EQU  0x0112    ;640x480
+;; VESA_DEFAULT_VIDEO_MODE EQU  0x0115    ;800x600
+;; VESA_DEFAULT_VIDEO_MODE EQU  0x0118    ;1024x768
 ;; ...
 ;; ======================================
 

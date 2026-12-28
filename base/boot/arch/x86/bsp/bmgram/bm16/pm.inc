@@ -535,7 +535,7 @@ do_rm_startgui:  ;16bit real mode
     ;; o comando de boot configura o metafile em [META$FILE.GRAMADO_MODE];
     
     ;; See: main.asm
-    mov al, byte GRAMADO_DEFAULT_MODE
+    ; mov al, byte GRAMADO_DEFAULT_MODE
     
     ;; #todo
     ;; Some routine needs to get this value for us
@@ -551,10 +551,14 @@ do_rm_startgui:  ;16bit real mode
     ;; #todo:
     ;; Temos que rever essa configura�ao acima,
     ;; por enquanto quem decide eh o comando de boot.
-    ;; parece divertido.   
+    ;; parece divertido.  
+
+; #ps
+; Each Gramado Mode correspond to a given VESA video mode.
+; See: main.asm for the table of modes.
 
 ;; ======================
-;; 0x010F - 320x200
+;; 0x00:  0x010F - 320x200
 .Lgramado_mode_JAIL:
     cmp al, byte 0x00
     jne .Lgramado_mode_P1
@@ -563,7 +567,7 @@ do_rm_startgui:  ;16bit real mode
 
 
 ;; ======================
-;; 0x0112 - 640x480
+;; 0x01:  0x0112 - 640x480
 .Lgramado_mode_P1:
     cmp al, byte 0x01
     jne .Lgramado_mode_HOME
@@ -572,7 +576,7 @@ do_rm_startgui:  ;16bit real mode
 
 
 ;; ======================
-;; 0x0115 - 800x600
+;; 0x02:  0x0115 - 800x600
 .Lgramado_mode_HOME:
     cmp al, byte 0x02
     jne .Lgramado_mode_P2
@@ -581,7 +585,7 @@ do_rm_startgui:  ;16bit real mode
 
 
 ;; ======================
-;; 0x0118 - 1024x768
+;; 0x03:  0x0118 - 1024x768
 .Lgramado_mode_P2:
     cmp al, byte 0x03
     jne .Lgramado_mode_CASTLE
@@ -590,16 +594,16 @@ do_rm_startgui:  ;16bit real mode
 
 
 ;; ======================
-;; ??
+;; 0x04: ...
 .Lgramado_mode_CASTLE:
     cmp al, byte 0x04
     jne .Lgramado_mode_CALIFORNIA
-    mov word [META$FILE.VIDEO_MODE], 0x0118 ;;todo: more then that.
+    mov word [META$FILE.VIDEO_MODE], 0x0118  ;;todo: more then that.
     jmp ____gramado_mode_done
 
 
 ;; ======================
-;; ??
+;; 0x05: ...
 .Lgramado_mode_CALIFORNIA:
     cmp al, byte 0x05
     jne .Lgramado_mode_CASTLE
@@ -613,7 +617,6 @@ do_rm_startgui:  ;16bit real mode
 ;.Lgramado_mode_CALIFORNIA4:
 ;; ...
 
-
 ;;
 ;; == FAIL ====================================================
 ;;
@@ -621,12 +624,10 @@ do_rm_startgui:  ;16bit real mode
 ;; Well, it fails.
 ;; So we need to use the default video mode,
 ;; and select the default 'gramado mode' in the arguments.
-    
-;; #IMPORTANTE
-;; Defini��o do arquivo main.asm
+;; See: main.asm
 
-    mov word [META$FILE.VIDEO_MODE], G_VIDEO_MODE
-
+    mov word [META$FILE.VIDEO_MODE],    VESA_DEFAULT_VIDEO_MODE
+    mov byte [META$FILE.GRAMADO_MODE],  GRAMADO_DEFAULT_MODE
 
 ;;================================================================
 ;; ____gramado_mode_done:
