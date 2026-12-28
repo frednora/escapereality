@@ -1,5 +1,5 @@
 ;
-; File: fs/fat12pm.inc 
+; File: fs\fat12pm.inc 
 ;
 ; Descrição:
 ;     FAT12 para 32 bits protected mode.

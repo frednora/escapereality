@@ -1,11 +1,33 @@
-; s2lib.inc
-; These functions belongs to s2. (stage 2)
-; 2015 - Created by Fred Nora
 ;
-; Credits: 
-; + MikeOS. (License: BSD)
-; + ...
+; File: s2lib.inc
+;     Funções utilizadas pelo Stage 2.
+; 2015 - Created by Fred Nora.
+; Credits: MikeOS. (License: BSD).
 ;
+
+; ==================================
+; stage2Shutdown:
+;     Shutdown the machine via APM.
+;     16bit, real mode, using BIOS.
+
+stage2Shutdown:
+; Connect to APM API
+    MOV  AX, 5301h
+    XOR  BX, BX
+    INT  15h
+; Try to set APM version (to 1.2)
+    MOV  AX, 530Eh
+    XOR  BX, BX
+    MOV  CX, 0102h
+    INT  15h
+; Turn off the system
+    MOV  AX, 5307h
+    MOV  BX, 0001h
+    MOV  CX, 0003h
+    INT  15h
+; Exit 
+; (for good measure and in case of failure)
+    RET
 
 
 ;-----------------------------------
@@ -110,7 +132,7 @@ PoeString:
 ;-----------------------------------
 ; String:
 ;     Rotinas de string.
-;     Variï¿½vel global.
+;     Variável global.
 ;++
 String:
 
@@ -351,7 +373,7 @@ Window:
 	popa
 	ret
 
-;barra de tï¿½tulo.
+;barra de título.
 .TitleBar:
 	mov dh, 0
 	mov dl, 0

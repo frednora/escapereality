@@ -1,26 +1,28 @@
-; hardware.inc
 ;
-; Descriï¿½ï¿½o:
+; File: hardware.inc
+;
+; Descrição:
 ;     +Rotinas de hardware;
-;     +Armazenar variï¿½veis de informaï¿½ï¿½es sobre o hardware.
+;     +Armazenar variáveis de informações sobre o hardware.
 ;      Disco, CPU, outros ...
 ;
-; Versï¿½o: 1.0, 2015, 2106.
+; Versão: 1.0, 2015, 2106.
 ;
+
 
 
 ;--------------------------------------------------
 ; Disk support:
 ; ============
 ;
-; Qual disco estï¿½ selecionado e 
-; qual ï¿½ a sua partiï¿½ï¿½o ativa. 
+; Qual disco está selecionado e 
+; qual é a sua partição ativa. 
 ;
-; Obs: Superte ï¿½ 4 discos por enquanto.
+; Obs: Superte à 4 discos por enquanto.
 ;
 DiskBlock:
-.number: db 0    ;Qual o nï¿½mero do disco selecionado.
-.part:   db 0    ;Qual o nï¿½mero da partiï¿½ï¿½o selecionada.
+.number: db 0    ;Qual o número do disco selecionado.
+.part:   db 0    ;Qual o número da partição selecionada.
 
 ;...
 
@@ -47,12 +49,13 @@ Disk3:
 
 
 ;
-; CPU support
+; CPU support.
 ;
 
 CPUBlock:
-.number: db 0    ;Qual o nï¿½mero do cpu selecionado.
+.number: db 0    ;Qual o número do cpu selecionado.
 ;...
+
 
 
 ;
@@ -60,9 +63,9 @@ CPUBlock:
 ;parametros do disco atual
 ;	
 CurrentDisk:	
-.disk_number       dd 0 ;nï¿½mero do disco selecionado.
-.particao_ativa    dd 0 ;nï¿½mero da partiï¿½ï¿½o ativa.
-.partition_number  dd 0 ;nï¿½mero da partiï¿½ï¿½o selecionada.
+.disk_number       dd 0 ;número do disco selecionado.
+.particao_ativa    dd 0 ;número da partição ativa.
+.partition_number  dd 0 ;número da partição selecionada.
 .flag_p0  db 0
 .flag_p1  db 0
 .flag_p2  db 0
@@ -71,7 +74,7 @@ CurrentDisk:
 
 ;
 ; CurrentPartition.xxxx
-;parametros da partiï¿½ï¿½o atual.
+;parametros da partição atual.
 ;
 CurrentPartition:
 ;...
@@ -93,8 +96,8 @@ CurrentPartition:
 	
 ;
 ; ParticaoAtual.xxxx
-;    Configuraï¿½ï¿½es permanentes 
-;    da PARTIï¿½ï¿½O ATUAL.
+;    Configurações permanentes 
+;    da PARTIÇÃO ATUAL.
 ;    (current partition)
 ;	
 ParticaoAtual:
@@ -116,7 +119,7 @@ ParticaoAtual:
 
 	
 ;
-; partiï¿½ï¿½o 0 - (8MB)
+; partição 0 - (8MB)
 ;
 ;vbr  - ?  ;134  (depende do tanto de setores reservados.)
 ;fat1 - 136
@@ -127,7 +130,7 @@ ParticaoAtual:
 
 ;
 ; first_partition.xxxx	
-;primeira partiï¿½ï¿½o - estrutura.
+;primeira partição - estrutura.
 first_partition:
 .mbr   dd 0
 .vbr   dd 134 
@@ -137,14 +140,16 @@ first_partition:
 .data_area  dd 296
 
 	
-;partiï¿½ï¿½o ativa
+	
+;partição ativa
 g_particao_ativa:     db 0
 g_particao_ativa_lba: dd 0
 
 
+
 ;;======================================================
 ; hardware_show_currentdisk_info:
-;     Mostra parï¿½metros do disco atual.
+;     Mostra parâmetros do disco atual.
 ;
 ;
 hardware_show_currentdisk_info:
@@ -192,12 +197,12 @@ hardware_show_currentdisk_info:
     ret
 
 
-msg_disk_Starting   db "Disk Info: ", 13, 10 ,0	
+msg_disk_Starting   db "[Disk Info:]", 13, 10 ,0	
 msg_disk_DiskNumber db "DiskNumber=",0
 msg_disk_Heads      db " Heads=",0
 msg_disk_SPT        db " Spt=",0
 msg_disk_Cylinders  db " Cylinders=",0
 
 ;
-; End
+;fim.
 ;

@@ -11,9 +11,9 @@ finish_saved_boot_option db 0
 ; Messages
 
 stage2_msg_pe_sigNotFound: 
-    db "finish: Signature not found", 13, 10, 0
+    db "finish.inc: Signature not found", 13, 10, 0
 stage2_msg_pe_sigFound: 
-    db "finish: Signature found", 13, 10, 0
+    db "finish.inc: Signature found", 13, 10, 0
 
 ; ==============================================================
 ; AFTER_DATA:

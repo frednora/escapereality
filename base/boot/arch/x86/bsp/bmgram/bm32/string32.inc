@@ -1,15 +1,17 @@
-; string32.inc
-; String support for the 32bit part of the boot manager.
+;
+; Arquivo: string32.inc
+; 
+; Descrição:
+;     Funções de string, para o Boot Manager.
 ;
 ;==========================================
-; Credits:
 ; Autor:
 ; BareMetal -- a 64-bit OS written in Assembly for x86-64 systems.
 ; Copyright (C) 2008-2013 Return Infinity -- see LICENSE.
 ;
 ; String Functions
 ;========================
-; Version: 1.0, 2015.
+; Versão: 1.0, 2015.
 ;
 
 
@@ -67,6 +69,7 @@ os_int_to_string_next_digit:
     pop edx
     ret
 ;-----------------------------------------------------------------------
+
 
 
 ;--------------------------------------------------------------------

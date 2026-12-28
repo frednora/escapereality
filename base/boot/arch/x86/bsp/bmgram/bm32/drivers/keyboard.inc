@@ -1,16 +1,16 @@
 ;
 ; File: drivers/keyboard.inc
 ;
-; Desriï¿½ï¿½o:
+; Desrição:
 ;     Driver de teclado em 32bit para o Boot Manager.
 ;
-; Obs: Teclado ï¿½ muito importante para o Shell e gerencia de arquivos.
+; Obs: Teclado é muito importante para o Shell e gerencia de arquivos.
 ;
 ; In this file:
-;     + Definiï¿½ï¿½es e variï¿½veis.
-;     + Tabelas de teclas minï¿½sculas e maiï¿½sculas.
+;     + Definições e variáveis.
+;     + Tabelas de teclas minúsculas e maiúsculas.
 ;     + Keyboard interrupt handler. (irq1.)
-;     + Rotinas de inicializaï¿½ï¿½o de teclado.
+;     + Rotinas de inicialização de teclado.
 ;     + Rotinas de reboot, via teclado.
 ;     + Rotinas de shutdown (@todo: Retirar daqui.).
 ;
@@ -45,7 +45,7 @@
 
 
 ;
-; Variï¿½vel global.
+; Variável global.
 ;
  
 global _g_scancode
@@ -53,7 +53,7 @@ _g_scancode:    dd 0
 
 
 ;
-; Variï¿½veis.
+; Variáveis.
 ;
 
 ;Debug support.
@@ -62,11 +62,11 @@ debug_color:    db 9
 
 
 _key_status:        db 0    ;Novo char.
-nova_tecla_status:  db 0    ;Status. Se hï¿½ uma nova tecla pressionada ou nï¿½o.
+nova_tecla_status:  db 0    ;Status. Se há uma nova tecla pressionada ou não.
 
 
 
-;Minï¿½stulas.
+;Minústulas.
 keylayoutlower:
 	db 0x00,   
 	db 0, 
@@ -94,7 +94,7 @@ keylayoutlower:
 	db 'i', 
 	db 'o', 
 	db 'p', 
-	db 'ï¿½', 
+	db '´', 
 	db '[', 
 	db 0x1c    ;ENTER 
 	db 0x1d,   ;CNTROL 
@@ -107,7 +107,7 @@ keylayoutlower:
 	db 'j', 
 	db 'k', 
 	db 'l', 
-	db 'ï¿½', 
+	db 'ç', 
 	db '~', 
 	db '.',    ;?
 	db '~', 
@@ -162,11 +162,11 @@ keylayoutlower:
 
 
 
-;Maiï¿½sculas
+;Maiúsculas
 keylayoutupper:
-  db 0, 0, '!', '@', '#', '$', '%', 'ï¿½', '&', '*', '(', ')', '_', '+', 0x0e 
+  db 0, 0, '!', '@', '#', '$', '%', '¨', '&', '*', '(', ')', '_', '+', 0x0e 
   db    0, 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '{', '}', 0x1c 
-  db    0, 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'ï¿½', 0x22, '~' 
+  db    0, 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ç', 0x22, '~' 
   db    0, '|', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '<', '>', ':', 0, 0, 0, ' ', 0
 
 ;==============================
@@ -239,13 +239,13 @@ keydown:
     jmp keyboard_uppercase
 
 ;--------------
-;Minï¿½sculas.
+;Minúsculas.
 keyboard_lowercase:
     mov ebx, keylayoutupper
     jmp keyboard_processkey
 
 ;--------------
-;Maiï¿½sculas.
+;Maiúsculas.
 keyboard_uppercase:
     mov ebx, keylayoutlower
     ; Fall through.
@@ -328,7 +328,7 @@ get_key:
 	
 pega_status_nova_tecla:
 
-    ;Vï¿½ o status.
+    ;Vê o status.
     mov al, byte [nova_tecla_status]
 	
 	cmp al, byte 1
@@ -396,9 +396,10 @@ keyboardReboot:
     mov al, 0xFE
     out 0x64, al
     jmp reboot
-    ; jmp $
+    jmp $
+
 
 ;
-; End
+; End.
 ;
 

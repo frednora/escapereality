@@ -1,9 +1,14 @@
-; s2config16.inc
-; This is a static structure used for boot configuration.
-; Version: 1.0, 2015
+;
+; File: s2config16.inc
+;
+;     This is a static structure used for boot configuration.
+;
+; Versin: 1.0, 2015.
+;
+
 
 ;
-; BOOT PARAMETERS
+; BOOT PARAMETERS.	
 ;
 
 BOOT16:
@@ -15,18 +20,23 @@ BOOT16:
    ; .res6:  dd 0
    ; .res7:  dd 0
    ; .res8:  dd 0
-; ...
+;...
+
 
 
 DISKINFO16:
 
     DISKINFO16_disk_number: db 0 
-    DISKINFO16_heads:       dw 0
-    DISKINFO16_spt:         dw 0
-    DISKINFO16_cylinders:   dw 0
+	  DISKINFO16_heads:       dw 0
+	  DISKINFO16_spt:         dw 0
+	  DISKINFO16_cylinders:   dw 0
     ;; ...
+	
+
 
 ;
-; End
+; End.
 ;
+
+
 

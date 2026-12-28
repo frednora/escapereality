@@ -1,7 +1,7 @@
 ;
-; File:  fs/fat16lib.inc 
-; Descriï¿½ï¿½o:
-;     Operaï¿½ï¿½es em sistema de arquivos fat16.
+; File:  fs\fat16lib.inc 
+; Descrição:
+;     Operações em sistema de arquivos fat16.
 ;     32bit code
 ;     16bit code?
 ; 2015 - Created by Fred Nora.
@@ -9,9 +9,9 @@
 
 ;==========================================
 ; get_dataarea_init: 
-;     Calcular o inï¿½cio da ï¿½rea de dados.
+;     Calcular o início da área de dados.
 get_dataarea_init:
-; Calcula o endereï¿½o base da ï¿½rea de dados.
+; Calcula o endereço base da área de dados.
 
     pushad
     xor eax, eax  
@@ -19,20 +19,20 @@ get_dataarea_init:
     xor ecx, ecx
     xor edx, edx
 
-    ; Calcula o tamanho do diretï¿½rio raiz. 
+    ; Calcula o tamanho do diretório raiz. 
     ;( 32 * 512 ) / 512
-    ; quantidade de bytes / bytes por setor = nï¿½mero de setores.    
+    ; quantidade de bytes / bytes por setor = número de setores.    
 
     xor eax, eax 
     xor ecx, ecx
-    mov ax, word 32                        ; 32 bytes por entrada do diretï¿½rio.         
-    mul WORD [fat16_bpb.MaxRootEntries]    ; 512 - Nï¿½mero mï¿½ximo de entradas.
+    mov ax, word 32                        ; 32 bytes por entrada do diretório.         
+    mul WORD [fat16_bpb.MaxRootEntries]    ; 512 - Número máximo de entradas.
     div WORD [fat16_bpb.BytesPerSector]    ; 512 - bytes por setor.
-    xchg ax, cx                            ; Salva o tamanho do diretï¿½rio.
+    xchg ax, cx                            ; Salva o tamanho do diretório.
 
     ;32
 
-; Calcula a localizaï¿½ï¿½o do diretorio raiz. 
+; Calcula a localização do diretorio raiz. 
 ;(2*254) + (setores reservados) = "ax".
 
     xor eax, eax 
@@ -40,7 +40,7 @@ get_dataarea_init:
     mul WORD [fat16_bpb.SectorsPerFAT]        ; 246 - setores por FATs.
     add ax, WORD [fat16_bpb.ReservedSectors]  ; 3   - setores reservados.
     add ax, 1                                 ; Quantidade de setores do VBR. (1) 
-    add ax, word FAT16_VBR_LBA                ; 63  - inï¿½cio da partiï¿½ï¿½o.
+    add ax, word FAT16_VBR_LBA                ; 63  - início da partição.
 
 ; Construindo o valor de 'fat16_datasector', 
 ; o inicio da area de dados. 
@@ -56,10 +56,10 @@ get_dataarea_init:
 
 ;====================================
 ; fat16_LOAD_ROOT: 
-; Carrega o rootdir na memï¿½ria. 
+; Carrega o rootdir na memória. 
 ; #todo: 
 ; Carrega apenas 1 setor.
-; O ideal ï¿½ carregar o root dir inteiro.
+; O ideal é carregar o root dir inteiro.
 ; 32 setores. 512 entradas.
 
 fat16_LOAD_ROOT:
@@ -112,7 +112,7 @@ fat16_LOAD_ROOT:
 
 ; =========================================
 ; fat16_LOAD_FAT: 
-;     Carrega a FAT na memï¿½ria.
+;     Carrega a FAT na memória.
 
 fat16_LOAD_FAT: 
 
@@ -127,10 +127,10 @@ fat16_LOAD_FAT:
 	mov dword [.lba], eax
 	pop eax
                    
-    ;Calcula o tamanho da FAT e coloca em "cx",(nï¿½mero de setores.).
+    ;Calcula o tamanho da FAT e coloca em "cx",(número de setores.).
 	xor eax, eax
 	xor ecx, ecx	
-    mov al, BYTE [fat16_bpb.TotalFATs] ;Nï¿½mero de FATs. 
+    mov al, BYTE [fat16_bpb.TotalFATs] ;Número de FATs. 
     mul WORD [fat16_bpb.SectorsPerFAT] ;Setores por FAT. 
     
 	;Quantidade de setores na fat. (contador)
@@ -183,7 +183,7 @@ fat16_LOAD_FAT:
 	
 .done_load_fat:
     
-	;Ver se a FAT estï¿½ no lugar certo.  
+	;Ver se a FAT está no lugar certo.  
 	cmp word [FAT16_FAT_ADDRESS], word 0xFFF8              
     jne .fail 
 	
@@ -200,7 +200,7 @@ fat16_LOAD_FAT:
 ; procura_entrada_vazia_na_fat: 
 ;     Procurando entradas vazias na FAT.
 ; IN: 
-; eax = nï¿½mero de entradas vazias pra procurar. 
+; eax = número de entradas vazias pra procurar. 
 ;       (file size).
 
 procura_entrada_vazia_na_fat:
@@ -259,9 +259,9 @@ procura_entrada_vazia_na_fat:
     xor ecx, ecx 
     xor edx, edx
 
-;pega localizaï¿½ï¿½o.
-    mov esi, dword lista_file_clusters    ;localizaï¿½ï¿½o da lista.
-    mov edi, dword FAT16_FAT_ADDRESS      ;localizaï¿½ï¿½o da FAT.
+;pega localização.
+    mov esi, dword lista_file_clusters    ;localização da lista.
+    mov edi, dword FAT16_FAT_ADDRESS      ;localização da FAT.
 
 ;pega a quantidade de setores
     mov ecx, dword [CurrentFile.size]
@@ -281,7 +281,7 @@ procura_entrada_vazia_na_fat:
 	add dx, WORD [.atual]     ;adiciona o deslocamento indicado pelo valor atual.
 	add dx, WORD [.atual]     ;dobra, pra atribuir o deslocamento correto.
 	
-	;salva em uma entrada da fat o endereï¿½o da entrada do prï¿½ximo cluster.
+	;salva em uma entrada da fat o endereço da entrada do próximo cluster.
 	mov ax, WORD [.posterior] ;pega.
 	mov WORD[edx], ax             ;salva.   
 	
@@ -300,7 +300,7 @@ procura_entrada_vazia_na_fat:
 	
 ;fim da lista.
 .done:
-    ;pega o inï¿½cio da fat.
+    ;pega o início da fat.
 	mov edx, edi
 	
 	;adiciona o deslocamento atual.
@@ -321,11 +321,11 @@ procura_entrada_vazia_na_fat:
 
 ; ========================================
 ; fat16_search_file_name:
-;     Procura por um nome de arquivo no diretï¿½rio raiz e 
-; retorna o primeiro nï¿½mero do primeiro cluster do arquivo em EAX.
-; Obs: Se o arquivo nï¿½o for encontrado, nï¿½o hï¿½ como inicializar o sistema.
-; Pois nessa fase tudo o que temos a fazer ï¿½ carregar o arquivo BL.BIN na
-; memï¿½ria e passar o comando para ele. 
+;     Procura por um nome de arquivo no diretório raiz e 
+; retorna o primeiro número do primeiro cluster do arquivo em EAX.
+; Obs: Se o arquivo não for encontrado, não há como inicializar o sistema.
+; Pois nessa fase tudo o que temos a fazer é carregar o arquivo BL.BIN na
+; memória e passar o comando para ele. 
 ; IN: 
 ;     eax = Nome do arquivo.
 ; OUT: 
@@ -455,7 +455,7 @@ msg_sf_root_fail db "Root not found!",13,10,0
 ; ==========================================================
 ; fat16_LOAD_IMAGE:
 ;     Carrega o arquivo.
-;     Com a FAT na memï¿½ria, carrega todos os clusters.
+;     Com a FAT na memória, carrega todos os clusters.
 ;++
 ; IN:
 ;    AX = Cluster inicial do arquivo.
@@ -493,8 +493,8 @@ fat16_LOAD_IMAGE:
 	
 	;;
 	;; *Importante: Podemos voltar para o mode real e lermos o setor com a ajuda do BIOS.
-	;; ï¿½ necessario passar vï¿½rios argumentos para o o modo real e voltar para 
-	;; o modo protegido preservando todas as caracterï¿½sticas que tinha antes.
+	;; é necessario passar vários argumentos para o o modo real e voltar para 
+	;; o modo protegido preservando todas as características que tinha antes.
 	;;
 	;;
     
@@ -515,12 +515,12 @@ fat16_LOAD_IMAGE:
 	xor edx, edx
 	mov dx, ax                ; copy current cluster
     
-	;localizaï¿½ï¿½o da fat.
+	;localização da fat.
 	mov ebx, FAT16_FAT_ADDRESS  ; location of FAT in memory    
 	add ebx, ecx                ;adiciona deslocamento                 
 	add ebx, ecx                ;deslocamento dobrado para fat16 (vetores word)
      
-	;lï¿½ uma entrada da FAT.
+	;lê uma entrada da FAT.
 	mov dx, WORD [ebx]
     mov WORD [fat16_cluster], dx  ;salva	
 	
@@ -560,7 +560,7 @@ msg_load_file_eof db "fat16_LOAD_IMAGE: EOF.",13,10,0
 
 ; =====================
 ; fat16_ReadSectors: 
-; Lï¿½ um setor dado Lba e Buffer.
+; Lê um setor dado Lba e Buffer.
 fat16_ReadSectors:
     call hd0_read_sector 
     ret 
@@ -585,7 +585,7 @@ fat16_ClusterLBA:
     mul ecx
     
     ;debug
-    cmp WORD [fat16_datasector], word  FAT16_DATAAREA_LBA ;591 ; Partiï¿½ï¿½o 0 8MB.
+    cmp WORD [fat16_datasector], word  FAT16_DATAAREA_LBA ;591 ; Partição 0 8MB.
     jne .fail
 
     add ax, WORD [fat16_datasector]        ; Base data sector.
@@ -617,11 +617,11 @@ fail_datasector_s db "fat16_ClusterLBA: Data sector errado!",0
 ;===============================================
 ; barra_de_progresso:
 ; in: 
-;     AX = Nï¿½mero do cluster atual.
+;     AX = Número do cluster atual.
 barra_de_progresso:
     pushad
 
-	;ax = nï¿½mero do cluster atual.
+	;ax = número do cluster atual.
 	;call print_hex
 	
 	;.
@@ -651,7 +651,7 @@ barra_de_progresso:
 ; fat16_create_file:
 ; Cria um arquivo.
 ; in: 
-;     eax = Endereï¿½o do nome a ser gravado na entrada.
+;     eax = Endereço do nome a ser gravado na entrada.
 ; out: 
 ;     eax = lba inicial.
 
@@ -659,7 +659,7 @@ fat16_create_file:
 
     pushad
 
-	;pega o argumento - endereï¿½o do nome
+	;pega o argumento - endereço do nome
     mov dword [fat16_ImageName], eax
 
 	;procura um cluster livre na fat.
@@ -678,8 +678,8 @@ fat16_create_file:
 	; carrega o diretorio raiz
 	call load_root_first_sector
 		
-	mov esi, dword [fat16_ImageName]      ;Pega o endereï¿½o do nome.
-	mov edi, dword FAT16_ROOTDIR_ADDRESS  ;Pega o inï¿½cio do root dir.
+	mov esi, dword [fat16_ImageName]      ;Pega o endereço do nome.
+	mov edi, dword FAT16_ROOTDIR_ADDRESS  ;Pega o início do root dir.
 
 	xor eax, eax
 	xor ecx, ecx ; inicia o contador
@@ -693,7 +693,7 @@ fat16_create_file:
 	cmp al, 0 
 	je .entrada_vazia
 	
-	;" " - comeï¿½ada com espaï¿½o
+	;" " - começada com espaço
 	cmp al, byte " "
 	je .entrada_vazia
     
@@ -706,7 +706,7 @@ fat16_create_file:
 	cmp ecx, dword 16    ;Apenas 16 entradas (primeiro setor do diretorio).
 	je .exitCD
 
-	add edi, dword 32    ;Prï¿½xima entrada.
+	add edi, dword 32    ;Próxima entrada.
 	
 	jmp .next_entry
 ;--
@@ -715,15 +715,15 @@ fat16_create_file:
 ;coloca o nome do arquivo na entrada vazia.
 ;++
 .entrada_vazia:
-    ;endereï¿½o do inicio da entrada vazia.
+    ;endereço do inicio da entrada vazia.
     mov eax, edi 
     mov dword [.endereco_da_entrada_vazia], eax
 
     ;tamanho do nome.
     mov ecx, dword 11 
 .preenche_entrada:
-    ;esi = endereï¿½o do nome a ser gravado na entrada.
-    ;edi = endereï¿½o do inicio da entrada vazia.
+    ;esi = endereço do nome a ser gravado na entrada.
+    ;edi = endereço do inicio da entrada vazia.
     movsb
     loop .preenche_entrada     
 ;--
@@ -757,7 +757,7 @@ fat16_create_file:
     ret
 
 .exitCD:
-    ;salva o primeiro setor do diretorio raiz da primeira partiï¿½ï¿½o.
+    ;salva o primeiro setor do diretorio raiz da primeira partição.
     call save_root_first_sector
 
     mov esi, msg_create_dir_done
@@ -779,10 +779,10 @@ msg_cluster_ok       db "cluster ok",13,10,0
 ; ============================================
 ; fat16_create_dir:
 ;     Cria um arquivo.(dir)
-;     Cria um diretï¿½rio usando 'eax' como ponteiro de nome.
-;     @todo: Na verdade um nome de diretï¿½rio comeï¿½a com ".".
+;     Cria um diretório usando 'eax' como ponteiro de nome.
+;     @todo: Na verdade um nome de diretório começa com ".".
 ; in:
-;     eax = Endereï¿½o do nome a ser gravado na entrada.
+;     eax = Endereço do nome a ser gravado na entrada.
 
 fat16_create_dir:
 	call fat16_create_file
@@ -793,16 +793,16 @@ fat16_create_dir:
 ; fat16_force_create_file:
 ;     Cria um arquivo.
 ; in: 
-;     eax = Endereï¿½o do nome a ser gravado na entrada.
+;     eax = Endereço do nome a ser gravado na entrada.
 ; out: 
 ;     eax = lba inicial.
-;     @todo; A opï¿½ï¿½o ï¿½ cancelar essa rotina para ganhar espaï¿½o.
+;     @todo; A opção é cancelar essa rotina para ganhar espaço.
 
 fat16_force_create_file:
  
     pushad
 
-	;pega o argumento - endereï¿½o do nome
+	;pega o argumento - endereço do nome
     mov dword [fat16_ImageName], eax
 
 	;procura um cluster livre na fat.
@@ -821,7 +821,7 @@ fat16_force_create_file:
 	;*** carrega o diretorio raiz
 	call load_root_first_sector
 
-	mov esi, dword [fat16_ImageName]      ;pega o endereï¿½o do nome
+	mov esi, dword [fat16_ImageName]      ;pega o endereço do nome
 	mov edi, dword FAT16_ROOTDIR_ADDRESS     ;pega o inicio do root dir
 
 	xor eax, eax
@@ -835,7 +835,7 @@ fat16_force_create_file:
 	cmp al, 0 
 	je .entrada_vazia
 	
-	;" " - comeï¿½ada com espaï¿½o
+	;" " - começada com espaço
 	cmp al, byte " "
 	je .entrada_vazia
     
@@ -856,15 +856,15 @@ fat16_force_create_file:
 ;coloca o nome do arquivo na entrada vazia.
 ;++
 .entrada_vazia:
-    ;endereï¿½o do inicio da entrada vazia.
+    ;endereço do inicio da entrada vazia.
 	mov eax, edi 
     mov dword [.endereco_da_entrada_vazia], eax
     
 	;tamanho do nome.
 	mov ecx, dword 11 
 .preenche_entrada:
-    ;esi = endereï¿½o do nome a ser gravado na entrada.
-	;edi = endereï¿½o do inicio da entrada vazia.
+    ;esi = endereço do nome a ser gravado na entrada.
+	;edi = endereço do inicio da entrada vazia.
 	movsb
 	loop .preenche_entrada     
 ;--
@@ -898,7 +898,7 @@ fat16_force_create_file:
     ret
 
 .exitCD:
-	;salva forï¿½adamente o primeiro setor do diretorio raiz da primeira partiï¿½ï¿½o.
+	;salva forçadamente o primeiro setor do diretorio raiz da primeira partição.
 	;sem ver se existe entradas padrao ja presentes no diretorio.
 
 	call force_save_root_first_sector
@@ -922,9 +922,9 @@ msg_force_cluster_ok       db "cluster ok",13,10,0
 ; =============================
 ; fat16_force_create_dir: 
 ; Cria um arquivo.(dir)
-; Cria um diretï¿½rio usando 'eax' como nome.
+; Cria um diretório usando 'eax' como nome.
 ; in:
-; eax = Endereï¿½o do nome a ser gravado na entrada.
+; eax = Endereço do nome a ser gravado na entrada.
 
 fat16_force_create_dir:
     call fat16_force_create_file
@@ -941,7 +941,7 @@ procura_um_cluster_livre_na_fat:
 
     ;call load_fat_first_sector
 
-    ;endereï¿½o da fat.
+    ;endereço da fat.
     mov esi, dword FAT16_FAT_ADDRESS
 
     xor ecx, ecx ;inicia o contador.     
@@ -1051,7 +1051,7 @@ msg_save_fail db "save_mbr fail: Sig",13,10,0
 ; ===============================================
 ; load_root_first_sector:
 ;     Carrega o primeiro setor do root no buffer.
-;     @todo: Na verdade o ideal ï¿½ carregar o rootdir inteiro.
+;     @todo: Na verdade o ideal é carregar o rootdir inteiro.
 ;            Quando atualizado algum arquivo do sistema
 ;            ele pode ser salvo depois do primeiro setor.
 
@@ -1089,7 +1089,7 @@ load_root_first_sector:
 	popad
     ret
 	
-;@todo: Checar se essa mensagem estï¿½ sendo usada.	
+;@todo: Checar se essa mensagem está sendo usada.	
 msg_load_root_fail db "load_root_first_sector fail: Dir",13, 10,0	
 
 ; =========================================
@@ -1334,7 +1334,7 @@ fat16_load_cluster:
 	
 	loop .load_sector	
 	
-	;sem mensagem para a funï¿½ï¿½o ser usada em modo texto/grafico.
+	;sem mensagem para a função ser usada em modo texto/grafico.
 	;mov esi, msg_carregado1
 	;call os_output
 	
@@ -1345,23 +1345,23 @@ fat16_load_cluster:
 .buffer: dd 0	
 .lba: dd 0
 
-;@todo: Checar se essa mensagem estï¿½ sendo usada.
+;@todo: Checar se essa mensagem está sendo usada.
 msg_carregado1 db "[fat16:] File Loaded",13,10,0 
 
 
 ;=====================================================================
 ; fat16DetectFSParameters:
-;     Detectar os parï¿½metros do sistema de arquivos fat16
-; usados na partiï¿½ï¿½o atual.
+;     Detectar os parâmetros do sistema de arquivos fat16
+; usados na partição atual.
 ;     Coisas como a lba da fat, a lba do root dir etc ...
-;     Os resultados devem ir para variaï¿½veis globais ou salvas
-; em blocos de informaï¿½ï¿½o ou metafile.
+;     Os resultados devem ir para variaáveis globais ou salvas
+; em blocos de informação ou metafile.
 ;
 fat16DetectFSParameters:
-    ;Ainda nï¿½o implementada.
+    ;Ainda não implementada.
     ;Setup current dir.
     ;mov dword [g_current_fat_lba],        FAT16_FAT_LBA       ;Fat do volume atual
-    ;mov dword [g_current_directory_lba],  FAT16_ROOTDIR_LBA   ;Diretï¿½rio do volume atual.
+    ;mov dword [g_current_directory_lba],  FAT16_ROOTDIR_LBA   ;Diretório do volume atual.
     ;mov dword [g_current_dataarea_lba],   FAT16_DATAAREA_LBA  ;?? ;lba do inicio da area de dados do volume atual.
     ret
 

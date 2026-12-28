@@ -625,14 +625,13 @@ ImageName_GramadoOSBootloader:
     %include "bm16/s2vesa.inc" 
     %include "bm16/s2config16.inc" 
     %include "bm16/s2a20.inc"
-    %INCLUDE "bm16/s2apm.inc"
     %include "bm16/s2lib.inc"
     %include "bm16/s2fat12.inc"
     %include "bm16/s2fat16.inc"
     %include "bm16/s2menu16.inc"
     %include "bm16/s2modes.inc"
-;    %include "bm16/s2detect.inc"
-;    %include "bm16/lib16.inc"
+    %include "bm16/s2detect.inc"
+    %include "bm16/lib16.inc"
     %include "bm16/disk.inc"
     %include "bm16/screen.inc"
     %include "bm16/dialog.inc"
@@ -685,8 +684,7 @@ bootmanager_main:
     ; ...
 ; 9 - Tasks. (#no tasks)
 ; Rotinas de inicialização do sistema de tarefas.
-    %include "bm32/tasks32.inc"
-
+    %include "bm32/tasks32.inc"   
 ; 8 - lib32.
 ; Rotinas em 32 bits. 
 ; 7 - setup  

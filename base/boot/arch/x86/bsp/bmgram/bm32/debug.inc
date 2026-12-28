@@ -1,8 +1,12 @@
-; debug.inc 
+;
+; File: debug.inc 
+;
 ; goal: Show some initialization info.
-; 2015
+;
+; 2015.
 ;
  
+
 ;-----------------------------------------------
 ; debug_main:
 ;     main function.
@@ -148,8 +152,12 @@ debug_show_system_cnf:
 	
 	ret
 
-dm_sys_name      db "System name Ok",   13,10,0
-dm_sys_name_fail db "System name fail", 13,10,0
+dm_sys_name      db "System name Ok.",   13,10,0
+dm_sys_name_fail db "System name fail!", 13,10,0
+
+
+
+
 
 
 ;---------------------------------------- 
@@ -162,6 +170,10 @@ mostrar_parametros_do_disco_atual:
     ret
 
 
+
+
+
+ 
 ;---------------------------------------------
 ; mostrar_parametros_da_particao_ativa:
 ;     Mostrar os parametros da parti��o ativa, 
@@ -192,6 +204,7 @@ show_current_dir:
     ret
 
 
+
 ;-------------------------------------
 ; show_root_dir:
 ;     (Mostra o diret�rio de volumes)
@@ -200,6 +213,7 @@ show_current_dir:
 show_root_dir:
     call fs32_show_rootdir
     ret
+
 
 	
 ;
@@ -251,24 +265,24 @@ msg_debug_about:
     db "Debug ~ Showing info from META$FILE.", 13,10,0
 
 ;META$FILE info	
-msg_debug_1 db 13, 10, "Init Mode   - " ,0  ; Modo de inicializ��o do System4Nora.
-msg_debug_2 db 13, 10, "Video Mode  - " ,0  ; Saved Video mode.
-msg_debug_3 db 13, 10, "Screen X    - " ,0  ; Screen X
-msg_debug_4 db 13, 10, "Screen Y    - " ,0  ; Screen Y
-msg_debug_5 db 13, 10, "LFB Address - " ,0  ; LFB Address
-msg_debug_6 db 13, 10, "Nothing" ,0         ; Nothing for now
-msg_debug_7 db 13, 10, "Nothing" ,0         ; Nothing for now
-msg_debug_8 db 13, 10, "Nothing" ,0         ; Nothing for now
+msg_debug_1 db 13, 10, "Init Mode     - " ,0    ;Modo de inicializ��o do System4Nora.
+msg_debug_2 db 13, 10, "Video Mode    - " ,0    ;Saved Video mode.
+msg_debug_3 db 13, 10, "Screen X      - " ,0    ;Screen X.
+msg_debug_4 db 13, 10, "Screen Y      - " ,0    ;Screen Y.
+msg_debug_5 db 13, 10, "LFB Address   - " ,0    ;LFB Address.
+msg_debug_6 db 13, 10, "Nothing for now!" ,0    ;Nothing for now!
+msg_debug_7 db 13, 10, "Nothing for now!" ,0    ;Nothing for now!
+msg_debug_8 db 13, 10, "Nothing for now!" ,0    ;Nothing for now!
 
 msg_cur_disk db "Current disk      - ",0
 msg_cur_part db "Current partition - ",0
 
 
-msg_check_system_cnf  db "BM: Check system.cnf",13,10,0	
-msg_check_init_cnf    db "BM: Check init.cnf"  ,13,10,0	
+msg_check_system_cnf  db "[BM:] Check system.cnf",13,10,0	
+msg_check_init_cnf    db "[BM:] Check init.cnf"  ,13,10,0	
 
 ;
-; End
+; End.
 ;
  
  

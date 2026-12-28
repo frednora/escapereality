@@ -1,13 +1,14 @@
-; ints32.inc
-; Descriï¿½ï¿½o:
-;     Rotinas de tratamento das interrupï¿½ï¿½es.
+;
+; Arquivo: ints.inc
+; Descrição:
+;     Rotinas de tratamento das interrupções.
 ;     Boot Manager para o BOOT.VHD project.
 ;     2015 - Fred Nora 
 
 
 ;-----------------------------
 ; test_int30h:
-;     Handler para a interrupï¿½ï¿½o do sistema.
+;     Handler para a interrupção do sistema.
 
 test_int30h:
 	
@@ -53,7 +54,7 @@ system_interrupt:
 
 ;-------------------------------------------
 ; unhandled_int e unhandled_irq:
-;     Handler para Irqs ou Interrupï¿½ï¿½es
+;     Handler para Irqs ou Interrupções
 ;     negligenciadas.
 
 unhandled_int:
@@ -74,7 +75,7 @@ unhandled_irq:
 
 ;---------------------------------------------
 ; ignore_int:  
-;     Handler para interrupï¿½ï¿½es
+;     Handler para interrupções
 ;     negligenciadas.
 
 ignore_int:
@@ -215,7 +216,7 @@ SendEOI2:
 
 ;----------------------------------------
 ; int_113h:
-;     int 113h, Funï¿½ï¿½es de disco.
+;     int 113h, Funções de disco.
 ;     (converter lba > chs .. usar bpb32).
 
 int_113h:

@@ -1,9 +1,10 @@
-; fs32.inc
 ;
-; Descriï¿½ï¿½o:
-;     Arquivo principal da gerï¿½ncia de sistemas de arquivos em 32bit.
-;     Contï¿½m chamadas ï¿½ todos os sistemas de arquivos suportados em 32bit.
-;     O Mass Storage Manager pode dar suporte bï¿½sico aos sistemas de arquivos 
+; File: fs32.inc
+;
+; Descrição:
+;     Arquivo principal da gerência de sistemas de arquivos em 32bit.
+;     Contém chamadas à todos os sistemas de arquivos suportados em 32bit.
+;     O Mass Storage Manager pode dar suporte básico aos sistemas de arquivos 
 ; mais simples e mais usados.
 ;     Objetivos: FAT16
 ;
@@ -31,7 +32,7 @@ fs32Init:
 	
 ;===============================================================
 ; fs32SaveMetafile:
-;     Salvar o metafile para que as alteraï¿½ï¿½es feitas pelo usuï¿½rio
+;     Salvar o metafile para que as alterações feitas pelo usuário
 ; sejam validadas quando o sistema for reiniciado.
 ;	
 fs32SaveMetafile:
@@ -40,7 +41,7 @@ fs32SaveMetafile:
    
 ;---------------------------------------
 ; create_partition:
-;     Cria uma partiï¿½ï¿½o.
+;     Cria uma partição.
 ;
 create_partition:
     nop    ;Nothing for now!     
@@ -50,7 +51,7 @@ create_partition:
 ; bootfs_openfile:
 ;     Abre um arquivo do sistema de arquivos.
 ;
-; eax = endereï¿½o do nome do arquivo
+; eax = endereço do nome do arquivo
 ;	
 bootfs_openfile:
     call fat16ReadFile
@@ -59,7 +60,7 @@ bootfs_openfile:
 	
 ;=========================================
 ; fs32ShowActivePartitionInfo:	
-;     Mostra parametros da partiï¿½ï¿½o ativa.
+;     Mostra parametros da partição ativa.
 ;
 fs32ShowActivePartitionInfo:
     nop	
@@ -149,7 +150,7 @@ pushad
 	mov ebx, dword [g_current_directory_lba] 
 	call hd0_read_sector 
 	
-	;Tï¿½tulo 1 e 2.
+	;Título 1 e 2.
 	mov esi, dir_title1_string
 	call os_output	
 	mov esi, dir_title2_string
@@ -182,7 +183,7 @@ pushad
 	cmp al, byte ' '
 	je .nextchar
     
-    ;se for espaï¿½o nao imprime
+    ;se for espaço nao imprime
 	push ecx
 	mov ecx, dword 1 
 	call os_output_chars
@@ -208,7 +209,7 @@ pushad
 	popad
 	;--
 	
-	;espaï¿½o
+	;espaço
     mov esi, msg_fat16_space
 	call os_output
 		
@@ -222,13 +223,13 @@ pushad
     call print_hex ; imprime flag em hexa	
     popad
 
-	;sï¿½ pula linha se nao for vazia.
+	;só pula linha se nao for vazia.
 	;new line
 	mov esi, new_line
 	call os_output	
 	
 .vazia:	
-	add edx, 32    ;Prï¿½xima entrada.
+	add edx, 32    ;Próxima entrada.
 	dec ecx
 	
 	cmp ecx, dword 0
@@ -304,7 +305,7 @@ fs32_show_rootdir:
     cmp al, byte ' '
     je .nextchar
     
-    ;se for espaï¿½o nao imprime
+    ;se for espaço nao imprime
     push ecx
     mov ecx, dword 1 
     call os_output_chars
@@ -331,7 +332,7 @@ fs32_show_rootdir:
 	;--
 
 
-	;espaï¿½o
+	;espaço
     mov esi, msg_fat16_space
     call os_output
 
@@ -346,7 +347,7 @@ fs32_show_rootdir:
     call print_hex             ; imprime flag em hexa
     popad
 
-	;sï¿½ pula linha se nao for vazia.
+	;só pula linha se nao for vazia.
 	;new line
     mov esi, new_line
     call os_output
@@ -370,7 +371,7 @@ fs32_show_rootdir:
 
 
 
-; Partiï¿½ï¿½o ativa.
+; Partição ativa.
 ; #todo: Melhorar.
 msg_flagP                db 13, 10,  "Flag        - ", 0
 msg_h_inicialP           db 13, 10,  "Initial H   - ", 0
@@ -386,10 +387,11 @@ msg_tamanho_da_particaoP db 13, 10,  "P size      - ", 0
 
 ;; debug messages
 debug_message_fixme_loading_sector:  
-    db "[FIXME]: loading sector on real machine", 13, 10, 0
+    db "[FIXME]: loading sector on real machine.", 13, 10, 0
 ;; ...
 
+
 ;
-; End
+;End.
 ;
 

@@ -1,4 +1,5 @@
-; lib32.inc 
+;
+; File: lib32.inc 
 ; Descriçao:
 ;     Rotinas para o Boot Manager.
 ; In this file:
@@ -6,7 +7,7 @@
 ;     + Recursos gr�ficos.
 ;     + Outras rotinas gerais.
 ; History:
-;     2015 - Created by Fred Nora
+;     2015 - Created by Fred Nora.
 
 LIB32_BACKBUFFER EQU  (0x1000000 - 0x800000)
 
@@ -1276,7 +1277,7 @@ _my_buffer_char_blt:
 .y:      dd 0
 
 ;
-; End
+; End.
 ;
 
 

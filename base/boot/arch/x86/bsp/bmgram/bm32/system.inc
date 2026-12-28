@@ -1,12 +1,17 @@
-; system.inc
-; Configuration values for system initialization
-; 2015 - Created by Fred Nora
+;
+; File: system.inc
+; Descrição:
+;    Configurações de inicialização do sistema. 
+;    Obs: Não usado ainda.
+; 2015 - Created by Fred Nora.
+;
 
-; System file pointer
-system_file:    ;?
+; System file pointer.
+system_file:    ; ??
+
 
 ;
-; System BPB support
+; System BPB support.
 ;
 
 ;system name. 

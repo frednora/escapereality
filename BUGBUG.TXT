@@ -1,5 +1,13 @@
 
- 
+ VESA on VMware
+
+; #ps
+; The routine that initializes VESA in bmgram/ 
+; We tested.
+; + This routine is working on qemu, virtualbox and baremetal.
+; + This routine fails only on VMware. 
+;   (We need a new version valid for all the cases above)
+
 
 
 

@@ -1,12 +1,13 @@
-;; s2modes.inc
-;; Activate an initialization mode defined for the boot manager.
-;;
-;; Options:
-;; +1 - Initialize a 32bit embedded mini-shell.
-;; +2 - Launch 32bit boot loader in GUI mode.
-;;
+;;    
+;; File: s2modes.inc
+;;     stage2.
+;;     Ativa um modo de inicializaçao definido para o Boot Manager.
+;;     Opçoes:
+;;     +1 - Inicia o Shell do boot manager.
+;;     +2 - Inicia o BL.BIN no modo GUI.
 ;; History:
-;;     2015 - Created by Fred Nora
+;;     2015 - Created by Fred Nora.
+;;
 
 
 ; set_boot_mode:
@@ -181,14 +182,20 @@ mGui:
     popa
     jc noVesa 
 
+; Configura modo de video usando VESA.
+.initVESA:
+
     pusha
     call Window.StatusBar
     mov si, msg_initializing_VESA
     call PoeString
     popa
 
-; Configura modo de video usando VESA.
-.initVESA:
+; #ps
+; We tested.
+; + This routine is working on qemu, virtualbox and baremetal.
+; + This routine fails only on VMware. 
+;   (We need a new version valid for all the cases above)
 
     pusha
     call s2vesaInitVESA
@@ -244,7 +251,7 @@ mGui:
 ; CR0 - PE
 ;
 
-; Set PE bit in CR0
+; Muda PE.
 
     mov eax, cr0
     or al, 1
@@ -263,18 +270,15 @@ s2modesFlushPipeline:
 
 s2modespm32:
 
-; Setup segments and stack
+; Setup registers.
 
     mov ax, stage2_DATA_SEL  
     mov ds, ax
     mov es, ax
     ;mov fs, stage2_NULL_SEL    
-    ;mov gs, stage2_NULL_SEL
-
-    ; Setup stack 
+    ;mov gs, stage2_NULL_SEL    
     mov ss, ax
     mov esp, dword 0x0009FFFC
-
     mov edx, dword 0    
     mov ecx, dword 0
     mov ebx, dword 0
@@ -367,7 +371,7 @@ s2modespm32:
 ;; Is it working ??
 ;; Testando mensagem.
 
-    mov eax, 0x00ffff00    ; color
+    mov eax, 0x00ffff00    ;color
     mov esi, s2modes_initmessageinGM
     call lib32PrintString
 
@@ -394,7 +398,7 @@ s2modespm32:
 ; start.inc
 
     jmp startGUI
-    ; jmp $
+    jmp $
 
 ;
 ; == \o/ ============================
@@ -403,9 +407,8 @@ s2modespm32:
 ;; ==============================================
 ; Strings:
 
-; Initializing Protected mode in Graphics Mode.
 s2modes_initmessageinGM: 
-    DB "s2modes: Initializing PM in GM", 13, 10, 0
+    DB "s2modes.inc: Initializing PM in GM", 13, 10, 0
 
 ;;
 ;; ##############################################################
@@ -414,24 +417,33 @@ s2modes_initmessageinGM:
 ;; nao queremos estragar as rotinas de 16bit.	
 [bits 16]	
 
-; It doesn't suppport VESA.
-; Initializat the mini-shell of the boot manager.
+; Nao suporta VESA, 
+; entrar no Shell do Boot Manager.
 noVesa:
+
     mov al, byte BOOTMODE_SHELL
     call set_boot_mode
+
     mov al, byte BOOTMODE_SHELL
     jmp s2modesActivateMode
+    jmp $
 ;--
 
 ;
-; --------------------------------------------
+;--------------------------------------------
 ; 
 
-; Strings
-msg_mode1:  DB "s2modes: BM-Shell", 13, 10, 0
-msg_mode2:  DB "s2modes: BM-GUI",   13, 10, 0
-; ...
+; Strings:
+
+;; #todo: 
+;; Change to msg_mode1_selected and msg_mode2_selected. 
+
+msg_mode1: 
+    DB "s2modes.inc: BM-Shell", 13, 10, 0
+msg_mode2: 
+    DB "s2modes.inc: BM-GUI",   13, 10, 0
+
 
 ;
-; End
+; End.
 ;

@@ -62,5 +62,4 @@ You can find code in the velo3d/ folder.
 
 # quote
 
-"Gramado Castle"
-
+"Escape Reality"

@@ -46,5 +46,5 @@ _finding_cpu_info:
     dd 0	
 	
 ;
-; End
+;fim.
 ;

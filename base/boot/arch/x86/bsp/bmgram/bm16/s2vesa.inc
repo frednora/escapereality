@@ -80,7 +80,8 @@ Mode_Info:	                                              ;
 ;=========================================================;
 ; Reserved                                                ;
 ;=========================================================;
-    ModeInfo_Reserved		db	190                       ;
+    ModeInfo_Reserved       times 190 db 0      
+    ; Mode_Info is now 256 bytes                  ;
 ;=========================================================;
 ; VESA MODE INFORMATION END                               ;
 ;=========================================================;
@@ -92,8 +93,8 @@ VESAINFO:
     db  'VBE2'
     times  508  db  0
 	
-MODEINFO:
-    times  256  db  0
+;MODEINFO:
+;    times  256  db  0
 
 ;
 ;-------------------------------------------------------------------
@@ -255,27 +256,27 @@ search_vesa:
 	ret
 	
 
-; Get screen width in pixels
+; Get screen width in pixels.
 s2vesaGetWidth:
     mov ax, word [ModeInfo_XResolution] 
     ret
 	
-; Get the screen height in pixels
+; Get the screen height in pixels.	
 s2vesaGetHeight:
     mov ax, word [ModeInfo_YResolution]
 	ret
 
-; Get Bits Per Pixel
+; Get Bits Per Pixel.
 s2vesaGetBPP:
     mov al, byte [ModeInfo_BitsPerPixel]
 	ret
 
-; Initialize VESA
+; Initialize VESA.
 s2vesaInitVESA:
     call stage2_init_vesa
 	ret
 
-; Check if VESA is supported
+; Check if VESA is supported.
 s2vesaSearchVESA:
     call search_vesa
 	ret
@@ -284,9 +285,12 @@ s2vesaSearchVESA:
 ; Messages
 ;
 
-msg_no_machine:  db "s2vesa: No machine",13,10,0		
-msg_no_vesa:     db "s2vesa: No VESA",13,10,0
-msg_ver_vesa:    db "s2vesa: Ver",13,10,0	
+msg_no_machine:
+    db "s2: vesa: No machine",13,10,0		
+msg_no_vesa:
+    db "s2: vesa: No VESA",13,10,0
+msg_ver_vesa:
+    db "s2: vesa: Ver",13,10,0	
 
 ;
 ; End

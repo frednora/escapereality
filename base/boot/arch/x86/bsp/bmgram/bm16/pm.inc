@@ -139,7 +139,7 @@ Gramado_pm32:
 
     mov al, byte [BOOT.modo]
     JMP start
-    ; JMP $
+    JMP $
 
 ;;
 ;; ================================================
@@ -316,7 +316,7 @@ do_rm:
 .doShutdown:
     call stage2Shutdown
     jmp s2_FAILURE
-    ; jmp $
+    jmp $
 
 ;;
 ;; == Messages ============================
@@ -657,9 +657,9 @@ ____gramado_mode_done:
 ; See: 
 ; s2modes.inc
     JMP s2modesActivateMode 
-    ; JMP $
+    JMP $
 
-;; Mensagens para a rotina de shutdown
+;; Mensagens para a rotina de shutdown.
 rm_startgui_msg1: 
     db  'pm.inc: [RM] Press a key to start GUI', 13, 10, 0
 ; ...
@@ -676,6 +676,6 @@ rm_startgui_msg1:
 ;[bits 32]
 
 ;
-; End
+; End.
 ;
 

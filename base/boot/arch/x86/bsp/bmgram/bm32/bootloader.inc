@@ -1,4 +1,5 @@
-; bootloader.inc 
+;
+; File: bootloader.inc 
 ;
 ; Descri��o:
 ;     Inicia o Boot Loader da parti��o ativa.
@@ -164,7 +165,6 @@ start_bootloader:
 
 	;Debug
 	jmp $
-
 .ok:	
     ;Debug
 	;Mostra o arquivo. (ou um peda�o dele.)
@@ -204,7 +204,7 @@ start_bootloader:
 	;call os_output	
 	
 	;Op��o.
-	;JMP $
+	JMP $
 	
 
 ;;==================================================================
@@ -303,24 +303,21 @@ start_bootloader_on_graphic_mode:
 	call _asm_refresh_screen		
     jmp $
 
-msg_bootloader_sig:
-    db "start_bootloader_on_graphic_mode: PE signature",0	
-
-msg_bootloader_jumping:
-    db "start_bootloader_on_graphic_mode: Jumping to boot loader",0	
+msg_bootloader_sig     db "start_bootloader_on_graphic_mode: A assinatura PE de BL.BIN falhou ... *HANG",0	
+msg_bootloader_jumping db "start_bootloader_on_graphic_mode: Passando o comando para o BL.BIN ... *HANG",0	
 	
 ;
-; Messages
+; Messages.
 ;
 
-; Erros
-bl_bl_fail_text:      db "start_bootloader: Text Mode fail",13,10,0
-bl_bl_fail_graphics:  db "start_bootloader: Graphic mode fail",13,10,0	
-bl_bl_presente:       db "start_bootloader: Image ok",13,10,0
-bl_bl_nao_presente:   db "start_bootloader: Image Validation",13,10,0
-bl_bl_test:           db "start_bootloader: Jump to bootloader",13,10,0
+;Erros.
+bl_bl_fail_text      db "start_bootloader error: Text Mode fail!",13,10,0
+bl_bl_fail_graphics  db "start_bootloader error: Graphic mode fail!",13,10,0	
+bl_bl_presente       db "start_bootloader error: BL.BIN Validation!",13,10,0
+bl_bl_nao_presente   db "start_bootloader error: BL.BIN Validation!",13,10,0
+bl_bl_test           db "start_bootloader: Passa o comando para o Boot Loader..",13,10,0
 
 ;
-; End
+;fim.
 ;	
  
