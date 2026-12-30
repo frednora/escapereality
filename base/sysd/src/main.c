@@ -654,7 +654,7 @@ static int input_compare_string(void)
     // #test
     unsigned long InstanceID=0;
 
-    if ( gramado_strncmp(prompt,"about",5) == 0 )
+    if ( gramado_strncmp(prompt, "about", 5) == 0 )
     {
         //#test
         InstanceID = rtl_instance_id();
@@ -666,6 +666,13 @@ static int input_compare_string(void)
         //long ldValue = 123456781234;
         //printf("Signed long %ld\n", ldValue);
 
+        float fValue = 8.1234f;
+        //float fValue = -100.0f;
+        //printf("Float value: {%f}\n", fValue);
+        printf("Float value 1: {%.1f}\n", fValue);
+        printf("Float value 2: {%.2f}\n", fValue);
+        printf("Float value 3: {%.3f}\n", fValue);
+        printf("Float value 4: {%.4f}\n", fValue);
         goto exit_cmp;
     }
 
