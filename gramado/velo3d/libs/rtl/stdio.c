@@ -2411,7 +2411,29 @@ kinguio_vsprintf(
         case '%':
             // Move to the character following '%'
             ++index;
-            
+
+            /*
+            // handling precision for float support
+            int precision = 6; // Standard C default for %f
+            int has_precision = FALSE;
+            if (fmt[index] == '.') 
+            {
+                ++index;
+                has_precision = TRUE;
+                precision = 0;
+                while (fmt[index] >= '0' && fmt[index] <= '9') 
+                {
+                    precision = (precision * 10) + (fmt[index] - '0');
+                    ++index;
+                }
+                // Cap precision so 10^precision doesn't overflow a 64-bit unsigned long
+                if (precision > 9) {
+                    precision = 9;
+                }
+            }
+            */
+
+
             // Estamos lidando com 64bit?
             // Vamos para o próximo char e indicaremos essa condição.
             // Check if there is a length modifier (the 'l' for 64-bit values)
@@ -2514,59 +2536,54 @@ kinguio_vsprintf(
                 str_tmp = _vsputs_r(str_tmp,buffer);
                 break;
 
-            // %f: Print a floating-point number.
-            // #bugbug:
-            // This is still a work in progress!
+
+            /*
+            // ---- #test ----
+            // The "Cheap" %f Implementation
             case 'f':
             {
-                double f_val = va_arg(ap, double);  // Retrieve the float argument
-                char buffer[1024];  // Temporary storage for formatted float
-                int pos = 0;       // Buffer position
+                double f_val = va_arg(ap, double);
 
-                // Handle negative numbers: if negative, set the sign flag and convert to positive.
-                int is_negative = (f_val < 0) ? 1 : 0;
-                if (is_negative) {
+                if (f_val < 0.0) {
+                    str_tmp = _vsputs_r(str_tmp, "-");
                     f_val = -f_val;
-                    buffer[pos++] = '-'; // Insert the '-' sign at the beginning.
                 }
 
-                // Extract integer and fractional parts.
-                int integer_part = (int)f_val;
-                double fractional_part = f_val - integer_part;
-
-                // Convert integer part into a temporary buffer.
-                char int_buffer[20];  
-                __int_to_string(int_buffer, integer_part);  // Your custom implementation to convert int to string.
-    
-                // Append the integer part into 'buffer'.
-                int i = 0;
-                while (int_buffer[i] != '\0')
-                {
-                    buffer[pos++] = int_buffer[i];
-                    i++;
+                // Calculate 10^precision
+                unsigned long scale = 1;
+                int i;
+                for (i=0; i < precision; i++) {
+                    scale *= 10;
                 }
 
-                // Append the decimal point.
-                buffer[pos++] = '.';
+                // Add rounding up front so 1.9999999 rolls over cleanly to 2.000000
+                f_val += 0.5 / (double)scale;
 
-                // Convert fractional part manually (6 decimal places).
-                for (i = 0; i < 6; i++) {
-                    fractional_part *= 10;
-                    int digit = (int)fractional_part;
-                    buffer[pos++] = digit + '0';
-                    fractional_part -= digit;
-                }
-
-                // Null-terminate the formatted string.
-                buffer[pos] = '\0';
-
-                // Debugging: If needed, you can print the final formatted number.
-                // printf("Debug: Fixed Float Conversion = [%s]\n", buffer);
-
-                // Output the formatted string.
+                unsigned long int_part = (unsigned long)f_val;
+                kinguio_utoa(int_part, buffer, 10);
                 str_tmp = _vsputs_r(str_tmp, buffer);
-            }
+
+                if (precision > 0) 
+                {
+                    str_tmp = _vsputs_r(str_tmp, ".");
+
+                    double frac_part = f_val - (double)int_part;
+                    unsigned long frac_int = (unsigned long)(frac_part * (double)scale);
+
+                    // Pad leading zeros dynamically (e.g., scale=1000, frac_int=45 -> "045")
+                    unsigned long pad_check = scale / 10;
+                    while (pad_check > 1 && frac_int < pad_check) {
+                        str_tmp = _vsputs_r(str_tmp, "0");
+                        pad_check /= 10;
+                    }
+
+                    kinguio_utoa(frac_int, buffer, 10);
+                    str_tmp = _vsputs_r(str_tmp, buffer);
+                }
                 break;
+            }
+            */
+
 
 
             // Default: If an unknown specifier is met, output a literal "%%".
